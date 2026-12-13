@@ -10,7 +10,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - run: |
-          unzip -o project.zip
+          unzip -o project (1).zip
           for f in pdf.min.js pdf.worker.min.js; do
             curl -fsSL "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/$f" -o "app/src/main/assets/$f"
           done
