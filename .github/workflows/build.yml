@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +25,14 @@ jobs:
           name: study-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -o "versionName '[^']*'" app/build.gradle | cut -d"'" -f2)
+          cp app/build/outputs/apk/debug/app-debug.apk "yalla-mozakra-$V.apk"
+          if gh release view "v$V" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "v$V" "yalla-mozakra-$V.apk" --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "v$V" "yalla-mozakra-$V.apk" --title "يلا مذاكرة $V" --notes "نسخة $V" --target "${{ github.sha }}" --repo "${{ github.repository }}"
+          fi
