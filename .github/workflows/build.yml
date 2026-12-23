@@ -14,7 +14,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: |
+      - name: Build
+        env:
+          ABLY_KEY: ${{ secrets.ABLY_KEY }}
+        run: |
           unzip -o project.zip
           for f in pdf.min.js pdf.worker.min.js; do
             curl -fsSL "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/$f" -o "app/src/main/assets/$f"
@@ -34,5 +37,5 @@ jobs:
           if gh release view "v$V" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "v$V" "yalla-mozakra-$V.apk" --clobber --repo "${{ github.repository }}"
           else
-            gh release create "v$V" "yalla-mozakra-$V.apk" --title "يلا مذاكرة $V" --notes "نسخة $V" --target "${{ github.sha }}" --repo "${{ github.repository }}"
+            gh release create "v$V" "yalla-mozakra-$V.apk" --title "YallaStudy $V" --notes "نسخة $V" --target "${{ github.sha }}" --repo "${{ github.repository }}"
           fi
