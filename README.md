@@ -10,7 +10,7 @@ Organize your subjects, stay focused, track your progress, and study together �
 
 [![Latest release](https://img.shields.io/github/v/release/khamesmostafa4/Zahraa_Study?style=flat-square&color=2E7D64)](https://github.com/khamesmostafa4/Zahraa_Study/releases/latest)
 [![Build APK](https://github.com/khamesmostafa4/Zahraa_Study/actions/workflows/build.yml/badge.svg)](https://github.com/khamesmostafa4/Zahraa_Study/actions/workflows/build.yml)
-[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-34A853?style=flat-square&logo=android&logoColor=white)](#requirements)
+[![Android 13+](https://img.shields.io/badge/Android-13%2B-34A853?style=flat-square&logo=android&logoColor=white)](#requirements)
 [![Java 17](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square)](#technology)
 
 **[Download APK](https://github.com/khamesmostafa4/Zahraa_Study/releases/latest)** · [Features](#features) · [Build locally](#build-locally) · [Report an issue](https://github.com/khamesmostafa4/Zahraa_Study/issues/new/choose)
@@ -50,7 +50,7 @@ Core study management uses local device storage. Online features, including shar
 3. Open the APK and follow Android's installation prompts. Review the source before granting installation permission.
 4. Launch **YallaStudy** and set up your profile.
 
-Existing installations require a compatible signing certificate for in-place updates. Export a backup before changing APK signing identities.
+New distribution releases use secure signing-key rotation for Android 13+. Export a backup before migrating an existing installation. The older published APKs remain available in [Releases](https://github.com/khamesmostafa4/Zahraa_Study/releases).
 
 ## Technology
 
@@ -87,7 +87,7 @@ See [architecture notes](docs/ARCHITECTURE.md) for a deeper technical overview.
 
 ### Requirements
 
-- Android device running Android 8.0 (API 26) or newer.
+- Android 13 (API 33) or newer for new distribution releases; development debug builds retain Android 8.0+ support.
 - JDK 17, Android SDK Platform 34, Gradle 8.9.
 - Node.js and Python 3 for the source checks.
 - Bash and curl for the pinned PDF.js dependency; Linux, macOS, or WSL/Git Bash on Windows.
@@ -110,11 +110,11 @@ The resulting debug APK is available at:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Development APKs use the standard debug signing key unless distribution signing is explicitly configured. They may not be installable over a previously signed release.
+Development APKs use the standard debug signing key and are not intended for updating published releases.
 
 ## Continuous integration
 
-GitHub Actions validates the source, fetches PDF.js, builds the APK, and uploads a debug artifact for development. On the main branch, a new distribution APK is published only when all required signing secrets are configured and the version has not already been released.
+GitHub Actions validates the source, fetches PDF.js, builds the APK, and uploads a debug artifact for development. New Android 13+ distribution APKs are signed with the rotated key only, and published automatically once the maintainer has configured the new signing secrets and verified an in-place migration on a device. No existing release is overwritten.
 
 - [Build runs & artifacts](https://github.com/khamesmostafa4/Zahraa_Study/actions)
 - [Release guide](docs/RELEASING.md)

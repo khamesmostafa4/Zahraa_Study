@@ -1,8 +1,8 @@
 # Building and releasing
 
-## Development
+## Development builds
 
-Run the project checks and build with a standard debug key:
+Development debug builds support Android 8.0 (API 26) and newer, and use the standard debug key. They are not for updating a published installation.
 
 ```bash
 python3 scripts/check_project.py
@@ -10,38 +10,64 @@ bash scripts/fetch-pdfjs.sh
 gradle assembleDebug
 ```
 
-GitHub Actions also builds this APK for pull requests and pushes to main; signed distribution releases are separate.
+## Secure distribution: Android 13 and newer
 
-## Distribution signing
+The historic signing key was exposed in a public archive. New distribution APKs target Android 13+ (minimum API 33), as the current devices all run Android 13 or newer. This avoids using the exposed key to sign any future APK.
 
-A signing keystore and its credentials were previously bundled in the public project archive. The current source intentionally does not contain that key or its credentials. Historical copies may still be accessible; deletion from the current tree does not remediate the prior exposure. Treat the old key as compromised and decide on a signing-key migration before distributing further updates. Do not add it back to source control.
+The one-time proof-of-rotation lineage links the previous signing certificate to the new certificate. It permits installed data to carry forward, and disables the old certificate's rollback, shared-UID, signature-permission and authentication capabilities. This does not undo past exposure: anyone who obtained the old private key may have been able to sign an APK before migration.
 
-Configure a secure distribution key and these repository Actions secrets:
+The signing script uses APK Signature Scheme v3 with the lineage and signs only with the new key. The release APK has minSdk 33; Android 13+ supports v3, so an old-key fallback for earlier devices is unnecessary. [Android signing scheme v3](https://source.android.com/docs/security/features/apksigning/v3) · [apksigner reference](https://developer.android.com/tools/apksigner).
 
-| Secret | Description |
+## One-time setup (maintainer only)
+
+Install [Git](https://git-scm.com/downloads), [GitHub CLI](https://cli.github.com/), Python 3, JDK 17 and Android SDK Build Tools 34 or newer via [Android Studio SDK Manager](https://developer.android.com/studio/intro/update). On Windows, run the commands in PowerShell; install GitHub CLI with `winget install --id GitHub.cli` if needed.
+
+```bash
+gh auth login
+git clone https://github.com/khamesmostafa4/Zahraa_Study.git
+cd Zahraa_Study
+python scripts/setup_signing_rotation.py
+```
+
+Use your existing full clone instead of cloning again if you have one. The script verifies the old signing certificate against the actual last release, creates a new encrypted keystore and lineage, and uploads only the following credentials to [GitHub Actions Secrets](https://github.com/khamesmostafa4/Zahraa_Study/settings/secrets/actions) after your confirmation:
+
+| Setting | Purpose |
 | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | Base64-encoded keystore file |
-| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-| `ANDROID_KEY_ALIAS` | Key alias |
-| `ANDROID_KEY_PASSWORD` | Key password |
+| `ANDROID_KEYSTORE_BASE64` | New keystore (base64) |
+| `ANDROID_KEYSTORE_PASSWORD` | New store passphrase |
+| `ANDROID_KEY_ALIAS` | New key alias |
+| `ANDROID_KEY_PASSWORD` | New key passphrase |
+| `ANDROID_LINEAGE_BASE64` | Certificate rotation proof |
+| `ANDROID_SIGNING_CERT_SHA256` | Expected new certificate fingerprint |
 
-[Configure Actions secrets](https://github.com/khamesmostafa4/Zahraa_Study/settings/secrets/actions).
+Save the local `YallaStudy-signing-backup` folder somewhere secure and keep the passphrase in your password manager. Never upload the backup directory or either keystore to source control. The setup also disables release publishing until real-device testing is complete. Do not lose the new key.
 
-For a signed local build, use the last three values as environment variables and set `ANDROID_KEYSTORE_PATH` to the absolute path of the keystore.
+## Preview and verify the real migration
 
-Changing the signing certificate can prevent installing the new APK over an existing installation. Test migration and backup/restore before publishing a new signing identity. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
+1. Export a backup from the currently installed YallaStudy app.
+2. From the repository, run the preview build:
+   ```bash
+   gh workflow run build.yml --repo khamesmostafa4/Zahraa_Study --ref main -f mode=preview
+   ```
+3. Open the [Actions runs](https://github.com/khamesmostafa4/Zahraa_Study/actions), download the `migration-preview-signed-apk` artifact, and extract the APK.
+4. On an Android 13+ device that has the previous official release installed, **install the preview APK over the existing app without uninstalling it**. Alternatively, use `adb install -r path/to/preview.apk`. If Android rejects the update, stop; do not uninstall or grant publishing approval.
+5. Confirm that existing study files/settings survived, the app opens normally, and the update mechanism still works. Backups are precautionary, not a substitute for testing.
+6. Once the device migration is confirmed, enable automatic distribution and publish the tested version:
 
-## Release checklist
+   ```bash
+   gh variable set ANDROID_ROTATION_APPROVED --repo khamesmostafa4/Zahraa_Study --body true
+   gh workflow run build.yml --repo khamesmostafa4/Zahraa_Study --ref main -f mode=publish
+   ```
 
-1. Increase `versionCode` and update `versionName` in `app/build.gradle`.
-2. Match `APP_VERSION` in `app/src/main/assets/index.html` and update the in-app news list if appropriate.
-3. Test a local build and manually verify the main study flows on a supported Android device.
-4. Merge the reviewed changes to main.
-5. When the required secrets are present, the workflow creates a new GitHub release and attaches `yalla-mozakra-VERSION.apk`. Without all secrets, the development build still runs and distribution publishing is skipped.
-6. Confirm the APK is signed with the intended certificate and test installation/update on a device.
+## Subsequent releases
 
-Existing releases are never silently overwritten by the workflow. To retry a failed publishing run, use [GitHub Actions](https://github.com/khamesmostafa4/Zahraa_Study/actions).
+1. Increase `versionCode` and `versionName` in `app/build.gradle`.
+2. Match `APP_VERSION` in `app/src/main/assets/index.html`.
+3. Merge changes to main after validation. The workflow runs source checks, builds a debug APK, verifies a disposable signing-key rotation, builds an Android 13+ distribution APK, signs with the new key, verifies its certificate and creates a new release.
+4. Existing release tags are never silently overwritten. [GitHub Releases](https://github.com/khamesmostafa4/Zahraa_Study/releases).
+
+Without all rotation secrets and migration approval, the workflow only builds and tests, without publishing. New releases do not need the old private key.
 
 ## Third-party dependency
 
-The build fetches PDF.js 3.11.174 from cdnjs, as in the existing project. Keep the version pinned, evaluate upgrades alongside the PDF reader, and verify the upstream license and security status before public distribution. The app currently sets `isEvalSupported: false` when opening PDFs.
+The PDF rendering pipeline retains the existing pinned PDF.js 3.11.174 dependency. Review upstream licensing and security status, and test reader functionality before major upgrades. The app sets `isEvalSupported: false` when opening PDFs.

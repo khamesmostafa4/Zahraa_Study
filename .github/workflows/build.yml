@@ -5,6 +5,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Preview a rotated APK or publish after migration approval'
+        type: choice
+        options:
+          - preview
+          - publish
+        default: preview
 
 permissions:
   contents: read
@@ -40,9 +48,20 @@ jobs:
           name: study-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Build Android 13+ unsigned APK
+        env:
+          YALLASTUDY_DISTRIBUTION: '1'
+        run: gradle --no-daemon assembleRelease
+      - name: Verify key rotation with disposable keys
+        run: bash scripts/test_signing_rotation.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-distribution-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
 
   publish:
-    name: Publish signed APK
+    name: Sign and deliver distribution APK
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -50,7 +69,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Check version and signing configuration
+      - name: Check version, approval and signing configuration
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,52 +77,73 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          LINEAGE: ${{ secrets.ANDROID_LINEAGE_BASE64 }}
+          CERT_SHA256: ${{ secrets.ANDROID_SIGNING_CERT_SHA256 }}
+          APPROVED: ${{ vars.ANDROID_ROTATION_APPROVED }}
+          MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
           V=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'$/\1/p" app/build.gradle)
           [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          if [[ -z "$KEYSTORE" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" || -z "$LINEAGE" || -z "$CERT_SHA256" ]]; then
+            echo "::notice::Run the signing rotation setup script before signing any distribution APK."
+            if [[ "$MODE" == preview || "$MODE" == publish ]]; then exit 1; fi
+          elif [[ "$MODE" == preview ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "preview=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$APPROVED" != true ]]; then
+            echo "::notice::Test the rotated preview APK on Android 13+, then set ANDROID_ROTATION_APPROVED=true."
+            if [[ "$MODE" == publish ]]; then exit 1; fi
+          elif gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release v$V already exists; leaving it unchanged."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          elif [[ -z "$KEYSTORE" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
-            echo "::notice::Signed releases are disabled until all four Android signing secrets are configured."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "preview=false" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-java@v4
         if: steps.release.outputs.ready == 'true'
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
         if: steps.release.outputs.ready == 'true'
         with:
-          gradle-version: '8.9'
-      - name: Build with distribution signing key
+          name: unsigned-distribution-apk
+          path: unsigned
+      - name: Sign rotated distribution APK
         if: steps.release.outputs.ready == 'true'
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          LINEAGE: ${{ secrets.ANDROID_LINEAGE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNING_CERT_SHA256: ${{ secrets.ANDROID_SIGNING_CERT_SHA256 }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
           umask 077
-          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/yallastudy.keystore"
-          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/yallastudy.p12"
+          export ANDROID_LINEAGE_PATH="$RUNNER_TEMP/yallastudy-lineage.bin"
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH" "$ANDROID_LINEAGE_PATH"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
-          bash scripts/fetch-pdfjs.sh
-          gradle --no-daemon assembleDebug
+          printf '%s' "$LINEAGE" | base64 --decode > "$ANDROID_LINEAGE_PATH"
+          bash scripts/sign_apk.sh unsigned/app-release-unsigned.apk "yalla-mozakra-$VERSION.apk"
+      - uses: actions/upload-artifact@v4
+        if: steps.release.outputs.ready == 'true' && steps.release.outputs.preview == 'true'
+        with:
+          name: migration-preview-signed-apk
+          path: yalla-mozakra-*.apk
+          if-no-files-found: error
       - name: Publish new version
-        if: steps.release.outputs.ready == 'true'
+        if: steps.release.outputs.ready == 'true' && steps.release.outputs.preview == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
-          cp app/build/outputs/apk/debug/app-debug.apk "yalla-mozakra-$VERSION.apk"
           gh release create "v$VERSION" "yalla-mozakra-$VERSION.apk" \
             --repo "$GITHUB_REPOSITORY" --title "YallaStudy $VERSION" \
             --generate-notes --target "$GITHUB_SHA"
