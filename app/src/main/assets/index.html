@@ -4,7 +4,7 @@
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 </head><body>
 <title>YallaStudy</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap">
+
 <style>
 /* layout: home = greeting, stats, upload, lecture cards, settings, version bottom-left; focus = bar (clock, stop, file tabs) over the file */
 :root{--bg:#f3f6f4;--card:#fff;--ink:#22302c;--muted:#66786f;--line:#dde6e1;--acc:#4a7c70;--on:#fff;--soft:#e6eeea;--leaf:#3b8a64;--leafbg:#dff0e6;--warm:#b98a3e}
@@ -87,8 +87,8 @@ select,input[type=date]{font:inherit;color:var(--ink);background:var(--bg);borde
 @keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes slideout{to{transform:translateX(-100%)}}
 @keyframes fadeout{to{opacity:0}}
-main.swap>:not(#nav):not(#burger):not(#menu){animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
-main.swap>:nth-child(2){animation-delay:30ms}main.swap>:nth-child(3){animation-delay:60ms}main.swap>:nth-child(4){animation-delay:90ms}main.swap>:nth-child(5){animation-delay:120ms}main.swap>:nth-child(6){animation-delay:150ms}main.swap>:nth-child(n+7){animation-delay:180ms}
+
+
 #menu:not([hidden]) .back{animation:fade .22s ease both}
 #menu:not([hidden]) .panel{animation:slidein .26s cubic-bezier(.2,.8,.2,1) both}
 #menu.out .back{animation:fadeout .2s ease both}
@@ -154,15 +154,15 @@ button.add{border-style:dashed;color:var(--acc);font-size:.9rem}
 input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;width:100%}
 #ver{margin-top:auto;padding-top:8px;text-align:left;font-size:.75rem;line-height:1.7;color:var(--muted)}
 #ver .copy{text-align:center;white-space:nowrap;letter-spacing:.02em;margin-top:4px}
-main[data-tab=chat]>:not(#chat):not(#nav):not(#burger):not(#menu){display:none!important}
-main[data-tab=chat]{padding-top:68px}
+
+
 #burger{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:16;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:14px;box-shadow:0 2px 10px #0002}
 #menu{position:fixed;inset:0;z-index:40;display:flex;direction:ltr}
 #menu .back{position:absolute;inset:0;background:#0007}
 #menu .panel{position:relative;width:min(320px,86vw);height:100%;background:var(--bg);padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:14px;overflow:auto;direction:rtl}
 #menu label{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 #menu details summary{font-size:.85rem}
-main:not([data-tab=chat])>#chat{display:none}
+
 #chat{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
 #nav button{flex:1;border:0;background:none;color:var(--muted);font-size:.85rem;border-radius:14px}
@@ -227,9 +227,9 @@ input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px s
 #fpeers span{flex:none;background:var(--soft);border-radius:99px;padding:2px 10px}
 /* calm layout: one idea per screen, fewer boxes, more air */
 main{gap:22px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-main[data-tab=home]>.tp-room,main[data-tab=home]>#rankbox{display:none}
-main[data-tab=room]>:not(.tp-room):not(#nav):not(#burger):not(#menu){display:none!important}
-main[data-tab=room]{padding-top:68px}
+
+
+
 header{display:flex;flex-direction:column;gap:2px;padding-top:6px}
 h1{font-size:1.6rem;font-weight:600;line-height:1.5}
 h2{font-size:1.05rem;font-weight:600}
@@ -282,45 +282,9 @@ main[data-tab=room] #roombox{gap:14px}
 .prow .ptxt{min-width:0;display:flex;align-items:center}
 .prow button{min-height:34px;padding:2px 12px;font-size:.8rem;flex:none}
 .prow .pfs{font-size:.8rem;color:var(--muted);flex:none}
-/* bottom bar in the liquid-glass style: a floating capsule of frosted glass with a glass pill that slides to the open tab */
-:root{--gl:rgba(255,255,255,.46);--gl-edge:rgba(255,255,255,.8);--gl-hi:rgba(255,255,255,.75);--gl-pill:rgba(255,255,255,.62);--gl-sh:rgba(25,50,45,.17)}
-:root[data-theme=dark]{--gl:rgba(38,48,46,.46);--gl-edge:rgba(255,255,255,.17);--gl-hi:rgba(255,255,255,.22);--gl-pill:rgba(255,255,255,.15);--gl-sh:rgba(0,0,0,.5)}
-#nav{--n:2;--i:0;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:400px;margin-inline:auto;padding:5px;gap:0;border-radius:999px;background:var(--gl);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border:1px solid var(--gl-edge);box-shadow:inset 0 1px 1px var(--gl-hi),inset 0 -1px 1px color-mix(in srgb,var(--gl-hi) 35%,transparent),0 14px 34px var(--gl-sh),0 2px 8px var(--gl-sh)}
-#nav::before{content:'';position:absolute;top:5px;bottom:5px;inset-inline-start:calc(5px + var(--i)*((100% - 10px)/var(--n)));width:calc((100% - 10px)/var(--n));border-radius:999px;background:var(--gl-pill);box-shadow:inset 0 1px 1px var(--gl-hi),0 3px 12px var(--gl-sh);transform:translateX(var(--dx,0px));transition:inset-inline-start .45s cubic-bezier(.3,1.3,.5,1),transform .45s cubic-bezier(.3,1.3,.5,1),width .3s ease}
-#nav{touch-action:none;-webkit-user-select:none;user-select:none}
-#nav.snap::before{transition:none}
-#nav.drag::before{transition:none;box-shadow:inset 0 1px 1px var(--gl-hi),0 6px 18px var(--gl-sh);filter:brightness(1.06)}
-#nav.drag button.near{color:var(--acc)}
-#nav button{position:relative;z-index:1;flex-direction:column;gap:2px;padding:7px 0 6px;border-radius:999px;font-size:.66rem;font-weight:500;letter-spacing:.01em;background:none;color:var(--muted)}
-#nav button[aria-pressed=true]{background:none;color:var(--acc);font-weight:700}
-#nav .ic{width:25px;height:25px;stroke-width:1.7;transition:transform .3s cubic-bezier(.2,.8,.2,1),stroke-width .2s ease}
-#nav button[aria-pressed=true] .ic{transform:scale(1.1);stroke-width:2.1}
-#nav .ndot{top:4px;inset-inline-start:calc(50% + 5px);border-color:transparent;box-shadow:0 0 0 2px var(--gl-pill)}
-main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-#composer{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-#msg{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-/* side menu and its button in the same liquid-glass style as the bottom bar */
-.quick{display:none!important}
-#burger{width:46px;height:46px;border-radius:50%;background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:1px solid var(--gl-edge);box-shadow:inset 0 1px 1px var(--gl-hi),0 8px 22px var(--gl-sh),0 2px 6px var(--gl-sh);color:var(--ink)}
-#menu .back{background:rgba(10,20,18,.32);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-#menu .panel{height:auto;margin:max(10px,env(safe-area-inset-top,0px)) 0 max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));border-radius:32px;background:var(--gl);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--gl-edge);box-shadow:inset 0 1px 1px var(--gl-hi),inset 0 -1px 1px color-mix(in srgb,var(--gl-hi) 35%,transparent),0 18px 44px var(--gl-sh),0 3px 10px var(--gl-sh);padding:18px 16px;max-height:none}
-#menu .panel input,#menu .panel select,#menu .panel textarea{background:color-mix(in srgb,var(--card) 50%,transparent);border-color:color-mix(in srgb,var(--line) 70%,transparent);border-radius:16px}
-#menu .panel details{background:color-mix(in srgb,var(--card) 38%,transparent);border:1px solid color-mix(in srgb,var(--gl-edge) 60%,transparent);border-radius:20px;padding:2px 12px}
-#menu .panel details>summary{padding:10px 0}
-#menu .panel button:not([aria-pressed]):not(.sw){border-radius:999px}
-#menu .panel .box,#menu .panel section{background:color-mix(in srgb,var(--card) 42%,transparent);border:1px solid color-mix(in srgb,var(--gl-edge) 60%,transparent);box-shadow:inset 0 1px 1px color-mix(in srgb,var(--gl-hi) 60%,transparent)}
-/* lighter glass: smaller blur radius, a little more opaque, own compositing layer, no blur on the burger or the dimmed backdrop */
-:root{--gl:rgba(255,255,255,.58)}
-:root[data-theme=dark]{--gl:rgba(38,48,46,.58)}
-#nav{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transform:translateZ(0);will-change:transform;box-shadow:inset 0 1px 1px var(--gl-hi),0 8px 20px var(--gl-sh)}
-#nav::before{box-shadow:inset 0 1px 1px var(--gl-hi),0 2px 8px var(--gl-sh);will-change:transform}
-#nav.drag::before{filter:none;box-shadow:inset 0 1px 1px var(--gl-hi),0 4px 12px var(--gl-sh)}
-#burger{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:inset 0 1px 1px var(--gl-hi),0 4px 12px var(--gl-sh)}
-#menu .back{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,20,18,.38)}
-#menu .panel{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);will-change:transform;box-shadow:inset 0 1px 1px var(--gl-hi),0 12px 30px var(--gl-sh)}
-.lite #nav,.lite #menu .panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--card) 94%,transparent)}
-.lite #nav,.lite #nav::before,.lite #menu .panel{box-shadow:0 2px 8px var(--gl-sh)}
-.lite #nav::before{background:var(--soft)}
+/* Shared overlay colours (room message actions). */
+:root{--gl:rgba(255,255,255,.95);--gl-edge:var(--line);--gl-hi:rgba(255,255,255,.6);--gl-pill:var(--soft);--gl-sh:rgba(25,50,45,.12)}
+:root[data-theme=dark]{--gl:rgba(38,48,46,.96);--gl-hi:rgba(255,255,255,.08);--gl-sh:rgba(0,0,0,.32)}
 /* chat: reply quote, reactions, long-press menu */
 .rm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
 .rm.sel{outline:2px solid var(--acc);outline-offset:2px}
@@ -363,12 +327,157 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #news{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px}
 .news-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;gap:12px;animation:pop .35s ease}
 #newslist{overflow:auto;min-height:0}#newslist ul{margin:6px 0 14px;padding-inline-start:20px}#newslist li{margin-bottom:8px}
+
+/* v0.23 — product layout. Palette tokens are shared by every screen. */
+:root{--radius:16px;--control-radius:12px;--space:16px;--nav-height:74px}
+body{font:15px/1.65 system-ui,"Noto Sans Arabic",Tahoma,sans-serif}
+h1{font-size:1.6rem;line-height:1.42;font-weight:750;letter-spacing:-.015em}
+h2{font-size:1.03rem;font-weight:700;line-height:1.5}
+h3{font-size:1rem;font-weight:700}
+.muted{font-size:.83rem;line-height:1.65}
+main{width:100%;max-width:760px;gap:14px;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(var(--nav-height) + 18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+main:not([data-tab=home])>[data-screen=home],
+main:not([data-tab=subjects])>[data-screen=subjects],
+main:not([data-tab=planner])>[data-screen=planner],
+main:not([data-tab=room])>[data-screen=room],
+main:not([data-tab=chat])>[data-screen=chat]{display:none!important}
+main>*{min-width:0}
+.appbar{position:sticky;top:0;z-index:14;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:69px;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:-16px;padding-inline:16px}
+.brand{font-size:1.17rem;letter-spacing:-.035em;color:var(--ink);font-weight:750;direction:ltr}
+.brand .logo{width:34px;height:34px}
+#burger{position:static;width:46px;height:46px;border-radius:var(--control-radius);background:var(--card);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+#burger .ic{width:23px;height:23px}
+.welcome-head,.screen-head{display:flex;flex-direction:column;gap:4px;padding:4px 0 2px}
+.welcome-head h1{overflow-wrap:anywhere}
+button,.btn{border-radius:var(--control-radius);min-height:46px;line-height:1.45;font-size:.92rem;font-weight:600}
+button:active:not(:disabled),.btn:active{transform:scale(.985)}
+button:disabled{opacity:.55;cursor:default}
+button.quiet{font-weight:600}
+input[type=text],input[type=password],input[type=number],input[type=date],select,.notein{border-radius:var(--control-radius);min-height:46px}
+.box{border-radius:var(--radius);padding:16px;box-shadow:none}
+.row{flex-wrap:wrap}
+.row>h2,.row>h3{flex:1}
+.focus-card{display:flex;flex-direction:column;gap:10px;background:var(--acc);color:var(--on);border-radius:20px;padding:19px 20px 18px}
+.focus-card-top{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:.88rem}
+.focus-card-top .ic{width:24px;height:24px}
+#todaystudy{font-size:clamp(1.8rem,6vw,2.45rem);line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+#focusduration{font-size:.83rem;opacity:.9}
+#free.focus-start{margin:4px 0 0;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--acc);background:var(--on);border:0;min-height:48px;border-radius:12px;font-weight:750}
+.home-week{display:flex;flex-direction:column;gap:8px}
+.link-btn.quiet{min-height:36px;padding:4px 0;color:var(--acc)}
+.link-btn span{font-size:1.2rem;line-height:1}
+.goal-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.goal-row b{font-size:.9rem}
+#homepct{font-weight:700;color:var(--acc)}
+.meter{height:7px;border-radius:5px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-radius:0;background:none;gap:8px;padding:0}
+.stats div,.stats div+div{background:var(--card);border:1px solid var(--line);border-radius:13px;min-width:0;padding:10px 5px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.stats b{font-size:clamp(1rem,4vw,1.35rem);line-height:1.43;color:var(--ink);font-weight:750;overflow-wrap:anywhere}
+.stats span{font-size:.72rem;line-height:1.45}
+.home-shortcuts{display:flex;flex-direction:column;gap:8px}
+.home-shortcuts h2{margin:2px 0 3px}
+.shortcut{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:12px;border-radius:var(--radius)}
+.shortcut-icon,.subject-icon{width:43px;height:43px;flex:none;display:grid;place-items:center;background:var(--soft);color:var(--acc);border-radius:12px;font-weight:750;font-size:1.18rem}
+.short-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.short-text b{font-size:.94rem}
+.short-text small{font-weight:400;font-size:.78rem}
+.chevron{font-size:1.6rem;line-height:1;color:var(--muted)}
+#ver{margin-top:0}#ver .copy{white-space:normal;letter-spacing:normal}
+.library-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.library-actions>#subtoggle[hidden]+.upload{grid-column:1/-1}
+.library-actions>*{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;margin:0;min-height:48px;text-align:center}
+#subadd .join{flex-wrap:nowrap}
+#files{gap:11px}
+details.subject.box{border-radius:var(--radius)}
+.subject>summary{padding:15px 14px;padding-inline-end:39px;display:flex;flex-direction:row;align-items:center;gap:12px;min-height:80px}
+.subject>summary:after{inset-inline-end:16px}
+.subject-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.subject-title .sname{font-size:1rem;line-height:1.4;overflow-wrap:anywhere}
+.subject-title .muted{font-size:.78rem}
+.subject-progress{display:flex;align-items:center;gap:9px}
+.subject-progress .meter{flex:1;height:5px}
+.subject-progress small{font-size:.72rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.subject>summary>.sname{flex:1;overflow-wrap:anywhere}
+.subject>.subbody{padding:0 12px 12px}
+.subject .lecture,#loose>.lecture{border:1px solid var(--line);border-radius:13px;padding:13px}
+.more>summary,.subset>summary{min-height:40px;line-height:40px}
+.morebody,.subbody{gap:10px}
+#taskbox .task,#revbox .task{border-block-end:1px solid var(--line);padding:9px 0}
+#taskbox .task:last-child,#revbox .task:last-child{border:0}
+.task>.quiet{min-width:44px;padding:6px}
+.task .chk{gap:10px}
+#tasksub{margin-top:8px}
+#chart{gap:2px}
+#chart span{font-size:clamp(.57rem,2.3vw,.72rem);white-space:normal}
+#weekbox summary{min-height:32px}
+#examoverview .exams p{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+#nav{--n:5;--i:0;position:fixed;inset-inline:0;bottom:0;z-index:15;width:100%;max-width:760px;margin-inline:auto;padding:5px max(5px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px));gap:0;background:var(--card);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:0 -2px 12px var(--gl-sh);touch-action:none;user-select:none;-webkit-user-select:none}
+#nav::before{content:'';position:absolute;inset-block-start:5px;inset-inline-start:calc(5px + var(--i)*((100% - 10px)/var(--n)));height:60px;width:calc((100% - 10px)/var(--n));border-radius:13px;background:var(--soft);transform:translateX(var(--dx,0px));transition:inset-inline-start .22s ease,transform .22s ease}
+#nav.snap::before,#nav.drag::before{transition:none}
+#nav button{flex:1;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;min-height:60px;padding:5px 1px;background:none!important;border:0;border-radius:12px;font-size:.73rem;color:var(--muted);font-weight:550;white-space:nowrap}
+#nav button[aria-pressed=true],#nav.drag button.near{color:var(--acc);font-weight:750}
+#nav .ic{width:23px;height:23px;stroke-width:1.9}
+#nav button[aria-pressed=true] .ic{stroke-width:2.3}
+#nav .ndot{top:5px;inset-inline-start:calc(50% + 6px)}
+#composer{bottom:calc(var(--nav-height) + env(safe-area-inset-bottom,0px));margin-top:auto;background:var(--bg);padding:7px 0 0;gap:6px}
+#composer .in{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:5px;gap:4px;align-items:flex-end}
+#composer .in button{padding:5px 8px;min-width:42px;min-height:44px}
+#aitext{min-height:44px;border:0;padding:9px 4px;background:var(--card)}
+#chat .row>span{gap:0;flex-wrap:wrap}
+#chat .row .quiet{padding:6px 8px;min-height:44px}
+#chat .row h1{flex:1}
+#aimsgs>.center{padding:28px 13px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.bub{border-radius:14px}
+.bub.user{border-start-start-radius:5px}
+.bub.ai{border-start-end-radius:5px}
+#msg{bottom:calc(var(--nav-height) + 8px + env(safe-area-inset-bottom,0px))}
+#menu .panel{width:min(360px,94vw);height:100%;margin:0;padding:16px;gap:12px;background:var(--bg);border:0;border-inline-end:1px solid var(--line);border-radius:0;box-shadow:0 8px 28px var(--gl-sh)}
+#menu .panel .box{background:var(--card);border-radius:var(--radius);box-shadow:none}
+#menu .panel input,#menu .panel select{background:var(--bg)}
+#menu .panel .sw{border-radius:50%;min-height:0}
+#menu .panel .row{position:sticky;top:-16px;background:var(--bg);z-index:2;padding:6px 0}
+#signup{gap:13px}
+#signup .biglogo .logo{width:78px;height:78px}
+#signup #go{min-height:51px}
+#focus .top{gap:6px;border-bottom:1px solid var(--line)}
+#focus .line{min-height:54px}
+#focus .clock{font-size:2.2rem;letter-spacing:-.04em}
+#focus .tool{border-radius:10px;box-shadow:0 2px 6px var(--gl-sh)}
+#tools{flex-wrap:wrap;max-width:calc(100% - 24px)}
+#rchat .rtop,#quiz .rtop{background:var(--card);min-height:57px}
+#rcomp{background:var(--card);gap:5px}
+#rcomp button{min-width:44px;padding:5px}
+#rtext{border-radius:12px}
+#joinbox input#code{letter-spacing:.04em}
+#rankbox .seg{gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+#rankbox .seg button{border:0;background:transparent}
+#rankbox .seg button[aria-pressed=true]{background:var(--card)}
+#menu .back,.mm-sheet{-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite *,.lite *::before,.lite *::after{animation:none!important;transition:none!important}
+@media(max-width:360px){
+ main{padding-inline:12px;gap:12px}.appbar{margin-inline:-12px;padding-inline:12px}
+ .box{padding:13px}.focus-card{padding:16px}
+ #nav button{font-size:.66rem}#nav .ic{width:21px;height:21px}
+ #composer .in button{padding-inline:5px;min-width:39px}
+ #aisend{font-size:0}#aisend .ic{width:20px;height:20px}
+ #chat .row .quiet{font-size:.78rem;padding-inline:5px}
+ .task{gap:5px}.task button{padding-inline:8px}
+ .subject>summary{gap:8px}.subject-icon{width:36px;height:36px}
+ .swatches{gap:5px}
+}
+@media(min-width:600px){
+ main{gap:17px;padding-inline:24px}.appbar{margin-inline:-24px;padding-inline:24px}
+ .home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.home-shortcuts h2{grid-column:1/-1}.shortcut{flex-direction:column;align-items:flex-start;min-height:128px}.shortcut .chevron{display:none}
+ .focus-card{padding:24px}.box{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 
 <section id="signup" hidden>
   <div class="biglogo"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#3A6EA5"/><circle cx="60" cy="60" r="42" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="6"/><circle cx="60" cy="60" r="42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="180 264" transform="rotate(-90 60 60)"/><path d="M60 49C52 45 43 45 37 47V73C43 71 52 71 60 75C68 71 77 71 83 73V47C77 45 68 45 60 49Z" fill="#fff"/><path d="M60 49V75" stroke="#3A6EA5" stroke-width="3"/></svg></div>
   <h1 dir="ltr" style="text-align:center">YallaStudy</h1>
-  <p class="muted">اسمك إيه؟</p>
+  <p class="muted">اعمل حسابك عشان تبدأ مذاكرتك</p>
   <input type="text" id="uname" maxlength="20" placeholder="الاسم" autocomplete="off">
   <div class="seg"><button type="button" id="boy">ولد</button><button type="button" id="girl">بنت</button></div>
   <button type="button" class="primary" id="go">يلا نبدأ</button>
@@ -389,13 +498,14 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15l2 2 5-5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M9 5l11 7-11 7z"/></symbol>
 </defs></svg>
 <main id="home" data-tab="home">
-  <button type="button" id="burger" aria-label="القايمة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div id="menu" hidden>
     <div class="back" id="menuback"></div>
-    <div class="panel" role="dialog" aria-label="القايمة">
-      <div class="row"><h2>القايمة</h2><button type="button" class="quiet" id="menuclose" aria-label="إغلاق"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="panel" role="dialog" aria-label="الإعدادات" aria-modal="true">
+      <div class="row"><h2>الإعدادات</h2><button type="button" class="quiet" id="menuclose" aria-label="إغلاق"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <div class="box room">
         <h2>الحساب</h2>
         <p class="muted">الاسم: <b id="myname"></b></p>
@@ -429,15 +539,18 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
         <p class="muted" id="themehint"></p>
         <div class="muted">اللون</div>
         <div class="swatches" id="swatches" role="group" aria-label="اللون"></div>
-        <label class="chk"><input type="checkbox" id="litefx"><span>وضع أخف: من غير تغبيش الزجاج (لو التطبيق تقيل)</span></label>
+        <label class="chk"><input type="checkbox" id="litefx"><span>وضع أخف: تقليل الحركة والمؤثرات</span></label>
       </div>
       <p class="muted" id="curver" style="margin-top:auto;text-align:center"></p>
     </div>
   </div>
-  <header>
+  <div class="appbar">
     <div class="brand"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#3A6EA5"/><circle cx="60" cy="60" r="42" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="6"/><circle cx="60" cy="60" r="42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="180 264" transform="rotate(-90 60 60)"/><path d="M60 49C52 45 43 45 37 47V73C43 71 52 71 60 75C68 71 77 71 83 73V47C77 45 68 45 60 49Z" fill="#fff"/><path d="M60 49V75" stroke="#3A6EA5" stroke-width="3"/></svg><bdi>YallaStudy</bdi></div>
-    <h1 id="welcome"></h1>
+    <button type="button" id="burger" aria-label="الإعدادات"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg></button>
+  </div>
+  <header data-screen="home" class="welcome-head">
     <p class="muted" id="hello"></p>
+    <h1 id="welcome"></h1>
   </header>
   <div class="box" id="updbox" hidden>
     <h2 id="updtitle"></h2>
@@ -449,15 +562,43 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
     <p class="muted" id="shtext" dir="auto"></p>
     <div class="row"><button type="button" class="primary" id="shgo" hidden>ابدأ تايمر بيه</button><button type="button" class="quiet" id="shlater">تمام</button></div>
   </div>
-  <div class="stats" id="stats"></div>
-  <div class="box room" id="taskbox">
+  <section data-screen="home" class="focus-card" aria-label="مذاكرة النهارده">
+    <div class="focus-card-top"><span>مذاكرة النهارده</span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></div>
+    <strong id="todaystudy">0 دقيقة</strong>
+    <p id="focusduration"></p>
+    <button id="free" type="button" class="focus-start"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>ابدأ جلسة تركيز</button>
+  </section>
+  <section data-screen="home" class="home-week box">
+    <div class="row"><h2>هدف الأسبوع</h2><button class="quiet link-btn" type="button" data-goto="planner">التقرير <span aria-hidden="true">‹</span></button></div>
+    <div class="goal-row"><b id="homegoal"></b><span class="muted" id="homepct"></span></div>
+    <div class="meter" role="progressbar" id="homegoalbar" aria-label="هدف الأسبوع" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="homegoalfill"></i></div>
+  </section>
+  <div data-screen="home" class="stats" id="stats"></div>
+  <section data-screen="home" class="home-shortcuts">
+    <h2>مذاكرتي</h2>
+    <button type="button" data-goto="subjects" class="shortcut">
+      <span class="shortcut-icon"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>
+      <span class="short-text"><b>المواد والمحاضرات</b><small id="subcount" class="muted"></small></span><span class="chevron" aria-hidden="true">‹</span>
+    </button>
+    <button type="button" data-goto="planner" class="shortcut">
+      <span class="shortcut-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+      <span class="short-text"><b>مهام النهارده</b><small id="taskcount" class="muted"></small></span><span class="chevron" aria-hidden="true">‹</span>
+    </button>
+    <button type="button" data-goto="planner" class="shortcut">
+      <span class="shortcut-icon"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <span class="short-text"><b>المراجعات والامتحانات</b><small id="reviewcount" class="muted"></small></span><span class="chevron" aria-hidden="true">‹</span>
+    </button>
+  </section>
+  <div class="screen-head" data-screen="planner"><h1>خطتي</h1><p class="muted">المهام والمراجعات ومواعيد الامتحانات</p></div>
+  <div class="box room" id="taskbox" data-screen="planner">
     <h2>مهام النهارده</h2>
     <div id="tasks"></div>
     <div class="join"><input type="text" id="tasktext" maxlength="80" placeholder="هتذاكر إيه؟" aria-label="مهمة جديدة" style="letter-spacing:0;direction:rtl;text-align:start"><button type="button" id="taskadd">إضافة</button></div>
     <select id="tasksub" aria-label="المادة" hidden></select>
   </div>
-  <div class="box room" id="revbox" hidden><h2>مراجعة النهارده</h2><div id="revs"></div></div>
-  <details class="box" id="weekbox">
+  <div class="box room" id="revbox" data-screen="planner" hidden><h2>مراجعة النهارده</h2><div id="revs"></div></div>
+  <div id="examoverview" data-screen="planner" hidden></div>
+  <details class="box" id="weekbox" data-screen="planner" open>
     <summary>تقرير الأسبوع<span class="muted" id="weeksum"></span></summary>
     <div class="meter"><i id="goalbar"></i></div>
     <p class="muted" id="goaltext"></p>
@@ -465,8 +606,8 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
     <div id="chart"></div>
     <div id="bysub"></div>
   </details>
-  <div class="sechead tp-room"><h1>ذاكروا سوا</h1></div>
-  <div class="box tp-room" id="rankbox">
+  <div class="screen-head" data-screen="room"><h1>ذاكروا سوا</h1><p class="muted">الأصدقاء والجلسات الجماعية</p></div>
+  <div class="box tp-room" id="rankbox" data-screen="room">
     <div class="seg" role="group" aria-label="الترتيب">
       <button type="button" id="rkfr" aria-pressed="true">الأصدقاء<span class="ndot" id="frdot" hidden></span></button>
       <button type="button" id="rkrm" aria-pressed="false">الغرفة</button>
@@ -481,7 +622,8 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       <p class="muted" id="rmempty"></p>
     </div>
   </div>
-  <div class="box room tp-room" id="roombox">
+  <div class="box room tp-room" id="roombox" data-screen="room">
+    <h2>غرفة المذاكرة</h2>
     <div id="joinbox">
       <div class="join"><input type="text" id="code" maxlength="180" placeholder="CODE" aria-label="كود الروم" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="join">دخول</button></div>
       <button type="button" class="wide add" id="create">＋ روم عامة للإصدارات القديمة</button>
@@ -508,17 +650,17 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       <button type="button" class="wide ibtn" id="rchatbtn" style="margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>محادثة الروم<span class="badge" id="rbadge" hidden></span></button>
     </div>
   </div>
-  <div class="quick">
-    <label class="btn primary upload"><span id="uplabel"></span><input type="file" id="file" multiple accept=".pdf,.txt,.md,image/*"></label>
-    <button type="button" id="free">تايمر حر</button>
+  <div class="screen-head" data-screen="subjects"><h1>موادي</h1><p class="muted" id="librarysummary"></p></div>
+  <div class="library-actions" data-screen="subjects">
+    <button type="button" class="primary ibtn" id="subtoggle"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>مادة جديدة</button>
+    <label class="btn upload"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span id="uplabel">رفع محاضرة</span><input type="file" id="file" multiple accept=".pdf,.txt,.md,image/*"></label>
   </div>
-  <div class="sechead" id="subhead"><h2>موادي</h2><button type="button" class="quiet" id="subtoggle">＋ مادة جديدة</button></div>
-  <div class="box room" id="subadd" hidden>
+  <div class="box room" id="subadd" data-screen="subjects" hidden>
     <div class="join"><input type="text" id="subname" maxlength="40" placeholder="اسم المادة" aria-label="اسم المادة" style="letter-spacing:0;direction:rtl;text-align:start"><button type="button" id="subgo">إضافة</button></div>
     <p class="muted" id="subhint"></p>
   </div>
-  <div id="files"></div>
-  <details class="box">
+  <div id="files" data-screen="subjects"></div>
+  <details class="box" data-screen="planner">
     <summary>إعدادات التايمر<span class="muted" id="sum"></span></summary>
     <div class="nums">
       <label>مذاكرة (دقيقة)<input type="number" id="work" min="1" max="90" value="25"></label>
@@ -529,8 +671,8 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
     <label class="fl" style="margin-top:12px">صوت التركيز<select id="snd"><option value="">من غير صوت</option><option value="rain">مطر</option><option value="brown">ضوضاء عميقة</option><option value="soft">هواء هادي</option></select></label>
     <label class="chk" id="dndrow" hidden><input type="checkbox" id="dndchk"><span>عدم الإزعاج وأنا بذاكر (بيسكّت الإشعارات)</span></label>
   </details>
-  <div id="ver"><div class="copy">© 2026 زهرة ومصطفى · جميع الحقوق محفوظة</div></div>
-  <section id="chat">
+  <div id="ver" data-screen="home"><div class="copy">© 2026 زهرة ومصطفى · جميع الحقوق محفوظة</div></div>
+  <section id="chat" data-screen="chat">
     <div class="row"><h1 style="font-size:1.4rem">المساعد</h1><span><button type="button" class="quiet ibtn" id="aiclear"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>جديدة</button><button type="button" class="quiet ibtn" id="aihistbtn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>المحادثات</button><button type="button" class="quiet ibtn" id="aiset" aria-label="إعدادات المساعد"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg></button></span></div>
     <div class="box room" id="aihist" hidden></div>
     <div class="box room" id="aisetup" hidden>
@@ -550,12 +692,12 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       <div class="in">
         <button type="button" class="ibtn" id="aiattach" aria-label="إرفاق"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
         <button type="button" class="ibtn" id="aimine" aria-label="من محاضراتي"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></button>
-        <textarea id="aitext" rows="1" aria-label="رسالتك"></textarea>
-        <button type="button" class="primary ibtn" id="aisend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>إرسال</button>
+        <textarea id="aitext" rows="1" aria-label="رسالتك" placeholder="اكتب رسالتك…"></textarea>
+        <button type="button" class="primary ibtn" id="aisend" aria-label="إرسال"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>إرسال</button>
       </div>
     </div>
   </section>
-  <nav id="nav"><button type="button" data-t="home" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>الرئيسية</span></button><button type="button" data-t="room" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>سوا</span><i class="ndot" id="navbadge" hidden></i></button><button type="button" data-t="chat" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>المساعد</span></button></nav>
+  <nav id="nav" aria-label="التنقل الرئيسي"><button type="button" data-t="home" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>الرئيسية</span></button><button type="button" data-t="subjects" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>موادي</span></button><button type="button" data-t="planner" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>خطتي</span></button><button type="button" data-t="room" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>سوا</span><i class="ndot" id="navbadge" hidden></i></button><button type="button" data-t="chat" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>المساعد</span></button></nav>
 </main>
 <input type="file" id="att" class="vh" multiple accept=".pdf,.txt,.md,image/*" tabindex="-1" aria-hidden="true">
 <input type="file" id="aipick" class="vh" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.py,.java,.c,.cpp,.html,.css,.xml,.sql,.asm" tabindex="-1" aria-hidden="true">
@@ -610,7 +752,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 document.getElementById('storageWarning').onclick=e=>e.target.hidden=true;
 recoverRestore().then(function startApp(){
 try{const l=JSON.parse(localStorage.getItem('look')||'{}'),r=document.documentElement,th=l.theme||'system',A=window.Android;r.setAttribute('data-theme',th==='dark'||(th==='system'&&(A&&A.systemDark?A.systemDark():matchMedia('(prefers-color-scheme:dark)').matches))?'dark':'light');if(l.pal&&l.pal!=='green')r.setAttribute('data-pal',l.pal)}catch{}
-const APP_VERSION='0.22.0';
+const APP_VERSION='0.23.0';
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 /* look: light / dark / follow the phone (default), plus a colour palette */
@@ -664,7 +806,7 @@ let stats=load('stats',{days:{},count:0});
 const hrs=h=>h===1?'ساعة':h===2?'ساعتين':h<=10?`${h} ساعات`:`${h} ساعة`;
 const dur=m=>m<60?`${m} دقيقة`:hrs(Math.floor(m/60))+(m%60?` و${m%60} دقيقة`:'');
 const durS=m=>m<60?String(m):m%60?`${Math.floor(m/60)}س ${m%60}د`:hrs(m/60);
-const summary=()=>$('sum').textContent=`(${cfg.work} دقيقة مذاكرة، ${cfg.brk} راحة)`;
+const summary=()=>{$('sum').textContent=`(${cfg.work} دقيقة مذاكرة، ${cfg.brk} راحة)`;$('focusduration').textContent=`${cfg.work} دقيقة تركيز · ${cfg.brk} دقائق راحة`};
 for(const k in cfg){$(k).value=cfg[k];$(k).onchange=e=>{const i=e.target,v=Math.round(+i.value);if(i.value!==''&&!isNaN(v))cfg[k]=Math.min(+i.max,Math.max(+i.min,v));i.value=cfg[k];save('cfg',cfg);summary();if(k==='per')render();if(k==='every')window.Android?.setReminder?.(cfg.every)}}
 summary();
 /* reminders only exist in the Android app */
@@ -675,9 +817,9 @@ function renderStats(){
   pushWidget();
   let streak=0;const d=new Date();if(!stats.days[day(d)])d.setDate(d.getDate()-1);
   while(stats.days[day(d)]){streak++;d.setDate(d.getDate()-1)}
-  $('stats').replaceChildren(...[[durS(weekMin()),weekMin()<60?'دقيقة الأسبوع ده':'مذاكرة الأسبوع ده'],[streak,'يوم ورا بعض'],[stats.count,g('جلسة خلصتها','جلسة خلصتيها')]].map(([v,l])=>el('div',{},el('b',{textContent:v}),el('span',{textContent:l}))));
-  const hellos=['جلسة صغيرة النهارده تفرق كتير.',`خطوة خطوة و${g('هتوصل','هتوصلي')}.`,`${g('إنت','إنتي')} قدها، يلا نبدأ.`,`${g('ركز','ركزي')} في اللي قدامك والباقي هييجي.`];
-  const now=new Date();$('hello').textContent=`${now.getHours()<12?'صباح الخير':'مساء الخير'} ${hellos[now.getDate()%hellos.length]}`;
+  $('stats').replaceChildren(...[[streak,'يوم متواصل'],[stats.count,'جلسة مكتملة']].map(([v,l])=>el('div',{},el('b',{textContent:v}),el('span',{textContent:l}))));
+  const now=new Date();$('hello').textContent=`${now.getHours()<12?'صباح الخير':'مساء الخير'} · ${now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}`;
+  $('todaystudy').textContent=dur(stats.days[day()]||0);
 }
 
 /* sessions: page ranges of cfg.per; text is cut into ~2500 character parts */
@@ -758,11 +900,14 @@ function card(f){
 function render(){
   renderStats();
   $('welcome').textContent=`أهلاً يا ${user.name}`;$('myname').textContent=user.name;
-  $('uplabel').textContent='＋ محاضرة';
+  $('uplabel').textContent='رفع محاضرة';
   syncSubAdd();
   $('subhint').textContent=subjects.length?'':`ضيف${g('','ي')} مادة وارفع${g('','ي')} محاضراتها جواها، وحدد${g('','ي')} موعد الامتحان.`;
   const all=[...mem.values()].filter(f=>!f.parent),loose=all.filter(f=>!subjects.some(s=>s.id===f.subj));
-  const nodes=[examStrip(),...subjects.map(subjectBox),orphanPanel()];
+  const exam=examStrip();$('examoverview').replaceChildren(...(exam?[exam]:[]));$('examoverview').hidden=!exam;
+  const librarySummary=`${subjects.length} مادة · ${all.length} محاضرة`;
+  $('librarysummary').textContent=$('subcount').textContent=librarySummary;
+  const nodes=[...subjects.map(subjectBox),orphanPanel()];
   if(loose.length)nodes.push(el('div',{id:'loose',style:'display:flex;flex-direction:column;gap:14px'},subjects.length?el('h2',{className:'lh',textContent:'محاضرات من غير مادة'}):'',...loose.map(card)));
   else if(!subjects.length)nodes.push(el('p',{className:'muted center',textContent:`لسه مفيش محاضرات. ${g('ارفع','ارفعي')} أول واحدة (PDF أو صور أو ملف نصي) وأنا هقسمهالك، وبتتحفظ على جهازك بس.`}));
   $('files').replaceChildren(...nodes.filter(Boolean));
@@ -793,7 +938,7 @@ function subjectBox(s){
   const units=tot+vt,pct=subjectProgress(ls,vt,vd);
   const det=el('details',{className:'box subject',open:subOpen[s.id]===true});
   det.ontoggle=()=>{subOpen[s.id]=det.open;save('subopen',subOpen)};
-  det.append(el('summary',{},el('span',{className:'sname',textContent:s.name,dir:'auto'}),el('span',{className:'muted',textContent:[`${ls.length} محاضرة`,...(vt?[`${vt} فيديو`]:[]),...(units?[`${pct}%`]:[]),...(d!==null&&d>=0?[`امتحان ${whenText(d)}`]:[])].join(' · ')})));
+  det.append(el('summary',{},el('span',{className:'subject-icon',textContent:(Array.from(s.name.trim())[0]||'م').toUpperCase(),ariaHidden:'true'}),el('span',{className:'subject-title'},el('span',{className:'sname',textContent:s.name,dir:'auto'}),el('span',{className:'muted',textContent:[`${ls.length} محاضرة`,...(vt?[`${vt} فيديو`]:[]),...(d!==null&&d>=0?[`امتحان ${whenText(d)}`]:[])].join(' · ')}),...(units?[el('span',{className:'subject-progress'},el('span',{className:'meter'},el('i',{style:`width:${pct}%`})),el('small',{textContent:pct+'%'}))]:[]))));
   const name=el('input',{type:'text',value:s.name,maxLength:40,style:'letter-spacing:0;direction:rtl;text-align:start'});
   name.onchange=()=>{const v=name.value.trim();if(v){s.name=v;saveSubjects()}render()};
   const date=el('input',{type:'date',value:s.exam||''});
@@ -823,7 +968,7 @@ async function add(files,parent,subj){
       else if(/\.(txt|md)$/i.test(file.name)){f.type='txt';f.pages=textParts(await blob.text()).length}
       else{say(`${file.name}: النوع ده مش مدعوم. ${g('احفظه PDF وارفعه','احفظيه PDF وارفعيه')} تاني.`);continue}
       mem.set(f.id,f);say('');await persist(f);render();
-      if(!parent)$('f'+f.id).scrollIntoView({block:'nearest',behavior:'smooth'});
+      if(!parent&&$('home').dataset.tab==='subjects')$('f'+f.id)?.scrollIntoView({block:'nearest',behavior:'smooth'});
     }catch{say(`مقدرتش أفتح ${file.name}. ${g('اتأكد','اتأكدي')} إنه مش مقفول بباسورد.`)}
   }
 }
@@ -1891,7 +2036,7 @@ function navPill(){
   n.style.setProperty('--n',Math.max(1,bs.length));n.style.setProperty('--i',Math.max(0,i));
 }
 function tab(t){
-  const mn=$('home');mn.classList.remove('swap');void mn.offsetWidth;mn.classList.add('swap');
+  const mn=$('home');
   mn.dataset.tab=t;
   $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
   if(t==='chat'){renderChat();if(!window.Android?.hasSecret?.(ai.provider))openSetup(true);scrollChat()}else window.scrollTo(0,0);
@@ -2035,6 +2180,7 @@ async function aiSend(){
 }
 function initChat(){
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+  document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>tab(b.dataset.goto));
   if(!window.Android?.aiPost){$('nav').querySelector('[data-t=chat]').hidden=true;$('chat').hidden=true;return}
   $('aiset').onclick=()=>openSetup($('aisetup').hidden);
   $('aiprov').onchange=e=>{$('aikey').value='';secretHint();$('aimodel').placeholder=AI_DEF[e.target.value];$('aihelp').textContent=AI_HELP[e.target.value]};
@@ -2192,6 +2338,7 @@ function renderTasks(){
       ...(t.done?[]:[btn(g('ابدأ','ابدئي'),()=>startTask(t))]),
       btn('✕',()=>{tasks=tasks.filter(x=>x!==t);saveTasks();renderTasks()},'quiet'));
   }):[el('p',{className:'muted',textContent:`${g('اكتب','اكتبي')} هتذاكر${g('','ي')} إيه النهارده.`})]));
+  $('taskcount').textContent=tasks.length?`${tasks.filter(t=>!t.done).length} مهام متبقية من ${tasks.length}`:'مفيش مهام لسه';
   const sel=$('tasksub'),was=sel.value;sel.hidden=!subjects.length;
   sel.replaceChildren(el('option',{value:'',textContent:'من غير مادة'}),...subjects.map(s=>el('option',{value:s.id,textContent:s.name})));sel.value=subjects.some(s=>s.id===was)?was:'';
 }
@@ -2204,6 +2351,8 @@ function addTask(){const v=$('tasktext').value.trim();if(!v)return;tasks.push({i
 /* week report */
 function renderWeek(){
   const min=weekMin(),goal=opt.goal,pct=Math.min(100,Math.round(min/goal*100));
+  $('homegoal').textContent=`${dur(min)} من ${dur(goal)}`;$('homepct').textContent=pct+'%';
+  $('homegoalbar').setAttribute('aria-valuenow',pct);$('homegoalfill').style.width=pct+'%';
   $('weeksum').textContent=`(${dur(min)} من ${dur(goal)})`;$('goalbar').style.width=pct+'%';
   $('goaltext').textContent=min>=goal?g('حققت هدف الأسبوع، برافو عليك','حققتي هدف الأسبوع، برافو عليكي'):`${pct}% · فاضل ${dur(goal-min)} على الهدف`;
   if(document.activeElement!==$('goal'))$('goal').value=goal;
@@ -2223,6 +2372,8 @@ function revDone(id){
 }
 function renderRevs(){
   const due=Object.keys(revs).map(id=>({f:mem.get(id),r:revs[id]})).filter(x=>x.f&&x.r.due<=day());
+  const next=subjects.map(s=>examDays(s)).filter(d=>d!==null&&d>=0).sort((a,b)=>a-b)[0];
+  $('reviewcount').textContent=[due.length?`${due.length} مراجعات مستحقة`:'لا توجد مراجعات مستحقة',...(next!==undefined?[`امتحان ${whenText(next)}`]:[])].join(' · ');
   $('revbox').hidden=!due.length;
   $('revs').replaceChildren(...due.map(({f,r})=>el('div',{className:'task'},
     el('span',{className:'name',dir:'auto'},base(f.name),el('small',{className:'muted',textContent:` · مراجعة ${r.stage+1} من ${REV.length}`})),
@@ -2398,6 +2549,7 @@ $('bkgo').onclick=applyBackup;
 
 /* what's new: shown once after an update. Every release adds its own entry at the top (make.py checks this) */
 const NEWS=[
+  ['0.23.0',['واجهة جديدة بخمس تبويبات وتنظيم أوضح للمواد وخطة المذاكرة','لوحة رئيسية لوقت المذاكرة وهدف الأسبوع','تصميم أخف مع الحفاظ على أوضاع المظهر وكل الخصائص']],
   ['0.22.0',['تقدم المحاضرة حسب الصفحات وتأكيد الإنجاز بعد الجلسة','اختبارات وفلاش كاردز محفوظة مع المحاضرة','حفظ أكثر أمانًا واسترجاع قابل للاستكمال وتحسين التايمر']],
   ['0.21.2',['تحديث نظام توقيع التطبيق وتأمين الإصدارات الجديدة لأندرويد 13 وما بعده']],
   ['0.21.1',['أي وقت من 60 دقيقة وطالع بقى يتكتب بالساعات','الشاشة دي: بتعرفك الجديد بعد كل تحديث']],
