@@ -1,0 +1,50 @@
+name: Prepare signing lineage
+run-name: Signing lineage setup ${{ inputs.setup_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      setup_id:
+        description: Unique setup identifier from the maintainer's local script
+        required: true
+        type: string
+
+# Only the lineage (a signed chain of public certificates) is an artifact.
+# No private key or password is ever stored in artifacts or committed.
+permissions:
+  contents: read
+
+concurrency:
+  group: signing-lineage-setup
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && vars.ANDROID_ROTATION_APPROVED != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify old release and generate public lineage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          NEW_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          NEW_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          NEW_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          NEW_CERT_SHA256: ${{ secrets.ANDROID_SIGNING_CERT_SHA256 }}
+        run: python3 scripts/create_lineage.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-signing-lineage
+          path: |
+            lineage-output/lineage.bin
+            lineage-output/certificates.json
+          retention-days: 7
+          if-no-files-found: error

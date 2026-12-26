@@ -17,6 +17,7 @@ import subprocess
 import tempfile
 import zipfile
 
+REPO_ID = 1495408061
 REPO = "khamesmostafa4/Zahraa_Study"
 LEGACY_COMMIT = "4b9f6dba15be194ae260e5dbd29d757522742a2f"
 OLD_RELEASE = "v0.21.1"
@@ -67,10 +68,16 @@ def gradle_value(content, prop):
 
 
 def main():
+    global REPO
     git, gh = exe("git"), exe("gh")
     java, keytool = exe("java", True), exe("keytool", True)
     signer = apksigner(java)
     run([gh, "auth", "status"])
+    import json
+    metadata = json.loads(run([gh, "api", f"repos/{REPO}"], capture=True))
+    if metadata["id"] != REPO_ID:
+        raise SystemExit("Repository identity mismatch.")
+    REPO = metadata["full_name"]
     # Fail before generating a key if the configured account lacks repository access.
     auth = run([gh, "repo", "view", REPO, "--json", "viewerPermission", "--jq", ".viewerPermission"], capture=True)
     if auth.strip() != b"ADMIN":

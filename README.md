@@ -81,7 +81,7 @@ Zahraa_Study/
 └── settings.gradle
 ```
 
-See [architecture notes](docs/ARCHITECTURE.md) for a deeper technical overview.
+See [architecture notes](docs/ARCHITECTURE.md) for a deeper technical overview. The repository rename to YallaStudy and signing migration are supported by the [one-time cloud setup](docs/RELEASING.md#recommended-windows-without-android-studio-or-java).
 
 ## Build locally
 

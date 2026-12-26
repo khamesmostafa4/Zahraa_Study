@@ -1730,7 +1730,9 @@ $('sharecode').onclick=()=>Android.share(`يلا نذاكر سوا في تطبي
 if(!window.Android){$('roombox').hidden=true;$('rankbox').hidden=true}
 
 /* updates: asks GitHub for the newest release of the app's repo when the app opens */
-let upd=Object.assign({repo:'khamesmostafa4/Zahraa_Study',token:''},load('upd',{}));
+let upd=Object.assign({repo:'khamesmostafa4/YallaStudy',token:''},load('upd',{}));
+// GitHub repository rename: migrate only this project's previous default.
+if(String(upd.repo).toLowerCase()==='khamesmostafa4/zahraa_study'){upd.repo='khamesmostafa4/YallaStudy';save('upd',upd)}
 const ghReqs=new Map();
 window.__ghDone=(rid,status,text)=>{const r=ghReqs.get(rid);if(r){ghReqs.delete(rid);r({status,text})}};
 const verNum=v=>String(v).replace(/^v/i,'').split('.').map(n=>parseInt(n)||0);
