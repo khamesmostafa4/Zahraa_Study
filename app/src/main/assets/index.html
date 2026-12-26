@@ -602,7 +602,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 <script src="pdf.worker.min.js"></script>
 <script>
 try{const l=JSON.parse(localStorage.getItem('look')||'{}'),r=document.documentElement,th=l.theme||'system',A=window.Android;r.setAttribute('data-theme',th==='dark'||(th==='system'&&(A&&A.systemDark?A.systemDark():matchMedia('(prefers-color-scheme:dark)').matches))?'dark':'light');if(l.pal&&l.pal!=='green')r.setAttribute('data-pal',l.pal)}catch{}
-const APP_VERSION='0.21.1';
+const APP_VERSION='0.21.2';
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 /* look: light / dark / follow the phone (default), plus a colour palette */
@@ -2306,6 +2306,7 @@ $('bkgo').onclick=applyBackup;
 
 /* what's new: shown once after an update. Every release adds its own entry at the top (make.py checks this) */
 const NEWS=[
+  ['0.21.2',['تحديث نظام توقيع التطبيق وتأمين الإصدارات الجديدة لأندرويد 13 وما بعده']],
   ['0.21.1',['أي وقت من 60 دقيقة وطالع بقى يتكتب بالساعات','الشاشة دي: بتعرفك الجديد بعد كل تحديث']],
   ['0.21.0',['نسخة احتياطية من القايمة: احفظ واسترجع كل حاجتك','مهام النهارده، وهدف وتقرير للأسبوع','مراجعة متباعدة للمحاضرات بعد يوم و3 و7','أصوات تركيز، ووضع عدم الإزعاج','جلسة جماعية وتحدي أسبوعي في الروم، و"بيكتب دلوقتي" في الشات','ويدجت للشاشة الرئيسية في الموبايل']],
   ['0.20.0',['ضغطة مطوّلة على رسالة في شات الروم للرد أو التفاعل']]

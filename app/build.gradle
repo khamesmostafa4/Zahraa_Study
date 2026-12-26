@@ -2,13 +2,9 @@ plugins {
     id 'com.android.application' version '8.5.2'
 }
 
-def signingValues = [
-    storeFile: System.getenv('ANDROID_KEYSTORE_PATH'),
-    storePassword: System.getenv('ANDROID_KEYSTORE_PASSWORD'),
-    keyAlias: System.getenv('ANDROID_KEY_ALIAS'),
-    keyPassword: System.getenv('ANDROID_KEY_PASSWORD')
-]
-def hasDistributionKey = signingValues.values().every { it }
+// Debug builds retain the existing development range. Distribution APKs are
+// Android 13+ so the compromised previous signing key is never needed again.
+def secureDistribution = System.getenv('YALLASTUDY_DISTRIBUTION') == '1'
 
 android {
     namespace 'com.study.corner'
@@ -16,27 +12,14 @@ android {
 
     defaultConfig {
         applicationId 'com.study.corner'
-        minSdk 26
+        minSdk = secureDistribution ? 33 : 26
         targetSdk 34
-        versionCode 47
-        versionName '0.21.1'
+        versionCode 48
+        versionName '0.21.2'
     }
 
-    // Local/PR builds use the standard Android debug key. Distribution builds
-    // supply all four values through the environment; never commit a keystore.
-    signingConfigs {
-        if (hasDistributionKey) {
-            debug {
-                storeFile file(signingValues.storeFile)
-                storePassword signingValues.storePassword
-                keyAlias signingValues.keyAlias
-                keyPassword signingValues.keyPassword
-            }
-        } else if (signingValues.values().any { it }) {
-            throw new GradleException('Set all four Android signing variables, or none for a local debug build.')
-        }
-    }
-
+    // Release APKs are deliberately built unsigned and then signed with
+    // apksigner + the proof-of-rotation lineage outside Gradle.
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
