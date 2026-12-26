@@ -18,6 +18,13 @@ android {
         versionName '0.22.0'
     }
 
+    buildTypes {
+        debug {
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+        }
+    }
+
     // Release APKs are deliberately built unsigned and then signed with
     // apksigner + the proof-of-rotation lineage outside Gradle.
     compileOptions {
