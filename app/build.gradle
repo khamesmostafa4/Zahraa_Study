@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application' version '8.5.2'
+}
+
+def signingValues = [
+    storeFile: System.getenv('ANDROID_KEYSTORE_PATH'),
+    storePassword: System.getenv('ANDROID_KEYSTORE_PASSWORD'),
+    keyAlias: System.getenv('ANDROID_KEY_ALIAS'),
+    keyPassword: System.getenv('ANDROID_KEY_PASSWORD')
+]
+def hasDistributionKey = signingValues.values().every { it }
+
+android {
+    namespace 'com.study.corner'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.study.corner'
+        minSdk 26
+        targetSdk 34
+        versionCode 47
+        versionName '0.21.1'
+    }
+
+    // Local/PR builds use the standard Android debug key. Distribution builds
+    // supply all four values through the environment; never commit a keystore.
+    signingConfigs {
+        if (hasDistributionKey) {
+            debug {
+                storeFile file(signingValues.storeFile)
+                storePassword signingValues.storePassword
+                keyAlias signingValues.keyAlias
+                keyPassword signingValues.keyPassword
+            }
+        } else if (signingValues.values().any { it }) {
+            throw new GradleException('Set all four Android signing variables, or none for a local debug build.')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
