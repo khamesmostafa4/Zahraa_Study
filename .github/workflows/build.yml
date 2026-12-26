@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/v*', 'release/v*']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -149,3 +149,60 @@ jobs:
           gh release create "v$VERSION" "yalla-mozakra-$VERSION.apk" \
             --repo "$GITHUB_REPOSITORY" --title "YallaStudy $VERSION" \
             --generate-notes --target "$GITHUB_SHA"
+
+  publish-preview:
+    name: Publish isolated test APK to Releases
+    needs: [build, publish]
+    if: >-
+      ${{ always() && needs.build.result == 'success' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/v') || startsWith(github.ref, 'refs/heads/release/v')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: study-apk
+          path: preview
+      - name: Verify isolated APK and publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          V=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'$/\1/p" app/build.gradle)
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF" == refs/heads/main ]] && gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Official v$V is already available."
+            exit 0
+          fi
+          TAG="v$V-preview.$GITHUB_RUN_NUMBER"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Pre-release $TAG already exists; leaving it unchanged."
+            exit 0
+          fi
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          apk="preview/app-debug.apk"
+          package=$("$tools/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          if [[ "$package" != "com.study.corner.preview" ]]; then
+            echo "::error::Refusing to publish a test APK using the production application ID."
+            exit 1
+          fi
+          "$tools/apksigner" verify "$apk"
+          asset="YallaStudy-Test-$V.apk"
+          cp "$apk" "$asset"
+          cat > preview-notes.md <<'NOTES'
+          ## YallaStudy Test
+          نسخة تجريبية للتثبيت بجانب التطبيق الأساسي.
+          
+          - Package: `com.study.corner.preview`
+          - البيانات المحلية منفصلة. يمكنك استيراد نسخة احتياطية من التطبيق القديم للتجربة.
+          - لا تحذف التطبيق الأساسي. هذا APK موقّع بمفتاح Debug الخاص بالبناء، وقد يختلف هذا المفتاح بين مرات البناء.
+          - هذه النسخة ليست تحديثًا تلقائيًا للنسخة الرسمية.
+          - تم اجتياز فحوصات المصدر وبناء APK. الاختبار على هاتف فعلي ما زال مطلوبًا.
+          NOTES
+          gh release create "$TAG" "$asset" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "YallaStudy $V — Test" --notes-file preview-notes.md \
+            --prerelease --latest=false

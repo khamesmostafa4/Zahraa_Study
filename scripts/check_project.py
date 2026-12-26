@@ -59,6 +59,7 @@ def main():
             path = Path(folder) / f"script-{n}.js"
             path.write_text(script, encoding="utf-8")
             subprocess.run(["node", "--check", str(path)], check=True)
+    subprocess.run(["node", str(ROOT / "scripts/test_stability.js")], check=True)
     print(f"OK: {len(components)} Android components, {len(xml_files)} resource XML files, "
           f"{len(parser.scripts)} JavaScript blocks; version {version} matches.")
 

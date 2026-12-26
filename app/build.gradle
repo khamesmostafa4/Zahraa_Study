@@ -14,8 +14,15 @@ android {
         applicationId 'com.study.corner'
         minSdk = secureDistribution ? 33 : 26
         targetSdk 34
-        versionCode 48
-        versionName '0.21.2'
+        versionCode 49
+        versionName '0.22.0'
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+        }
     }
 
     // Release APKs are deliberately built unsigned and then signed with
