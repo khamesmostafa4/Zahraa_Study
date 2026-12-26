@@ -1,0 +1,31 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+
+# Credentials and private signing material
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+.env
+.env.*
+!.env.example
+
+# Fetched dependencies, packages and local snapshots
+app/src/main/assets/pdf.min.js
+app/src/main/assets/pdf.worker.min.js
+*.apk
+*.aab
+project.zip
+
+# Local tooling
+.DS_Store
+Thumbs.db
+__pycache__/
