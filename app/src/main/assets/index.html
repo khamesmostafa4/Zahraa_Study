@@ -416,7 +416,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
         <p class="muted" id="updmsg" role="status"></p>
         <label class="chk"><input type="checkbox" id="updnotif"><span>ابعتلي إشعار لما ينزل تحديث جديد</span></label>
         <details><summary class="muted">إعدادات متقدمة</summary>
-          <label style="margin-top:8px">Token للقراءة بس (لو الريبو Private)<input type="password" id="updtoken" autocomplete="off" spellcheck="false"></label>
+          <label style="margin-top:8px">Token للقراءة بس (لو الريبو Private)<input type="password" id="updtoken" autocomplete="off" spellcheck="false"></label><button type="button" id="forgetToken">حذف المفتاح</button>
         </details>
       </div>
       <div class="box room" id="remsec">
@@ -483,9 +483,11 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   </div>
   <div class="box room tp-room" id="roombox">
     <div id="joinbox">
-      <div class="join"><input type="text" id="code" maxlength="7" placeholder="CODE" aria-label="كود الروم" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="join">دخول</button></div>
-      <button type="button" class="wide add" id="create">＋ روم جديدة</button>
-      <p class="muted">الكود حروف إنجليزي وأرقام، من 4 لـ7</p>
+      <div class="join"><input type="text" id="code" maxlength="180" placeholder="CODE" aria-label="كود الروم" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="join">دخول</button></div>
+      <button type="button" class="wide add" id="create">＋ روم عامة للإصدارات القديمة</button>
+      <p class="muted">الروم العامة على خوادم مفتوحة. تجنب مشاركة معلومات خاصة.</p>
+      <button type="button" id="privateRoom" class="wide primary">إنشاء روم مشفّرة</button>
+      <p class="muted">الصق الدعوة كاملة للدخول. شاركها مع أصحابك بس، أي حد معاه الدعوة يقدر يقرأ ويكتب. محتاجة إصدار 0.22 أو أحدث.</p>
     </div>
     <div id="inbox" hidden>
       <div class="row"><span class="code" id="rcode"></span><span><button type="button" id="sharecode">مشاركة</button> <button type="button" class="quiet" id="leave">خروج</button></span></div>
@@ -536,7 +538,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       <label>الخدمة<select id="aiprov"><option value="gemini">Gemini من جوجل (فيه نسخة مجانية)</option><option value="openai">ChatGPT من OpenAI (مدفوع)</option></select></label>
       <label>المفتاح (API key)<input type="password" id="aikey" autocomplete="off" spellcheck="false"></label>
       <label>الموديل (سيبه فاضي للافتراضي)<input type="text" id="aimodel" dir="ltr" autocomplete="off" style="letter-spacing:0;text-align:start"></label>
-      <button type="button" class="primary" id="aisave">حفظ</button>
+      <button type="button" class="primary" id="aisave">حفظ</button><button type="button" id="aiForget" hidden>حذف مفتاح الخدمة</button>
       <p class="muted" id="aihelp"></p>
       <button type="button" id="aigetkey">افتح صفحة المفتاح</button>
       <p class="muted">المفتاح بيتحفظ على موبايلك بس، وكل اللي بتكتبه وبترفعه بيتبعت لجوجل أو OpenAI. على النسخة المجانية من Gemini جوجل ممكن تستخدم المحادثات لتحسين خدماتها، فمتبعتش حاجة خاصة.</p>
@@ -565,7 +567,7 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 
 <div id="rchat" hidden>
   <div class="rtop"><span><b>محادثة الروم</b> <span class="code" id="rcode2"></span></span><button type="button" class="quiet ibtn" id="rclose" aria-label="إغلاق"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <p class="muted" style="padding:6px 16px 0">أي حد معاه كود الروم يقدر يشوف المحادثة والصور. المحادثة لحظية ومبتتحفظش، واضغطي مطوّلًا على أي رسالة للرد أو التفاعل.</p>
+  <p class="muted" style="padding:6px 16px 0">الروم العامة على خوادم مفتوحة. في الروم المشفرة أي حد معاه الدعوة يقدر يشوف المحادثة والصور. المحادثة لحظية ومبتتحفظش، واضغطي مطوّلًا على أي رسالة للرد أو التفاعل.</p>
   <div id="rmsgs"></div>
   <p class="muted" id="rnote" role="status"></p>
   <p class="muted" id="rtyping" role="status" hidden></p>
@@ -600,9 +602,15 @@ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
+<button hidden id="storageWarning" style="position:fixed;bottom:12%;left:5%;width:90%;background:#842424;color:white;z-index:99999" role="alert"></button>
+<script src="storage.js"></script>
+<script src="progress.js"></script>
+<script src="private-room.js"></script>
 <script>
+document.getElementById('storageWarning').onclick=e=>e.target.hidden=true;
+recoverRestore().then(function startApp(){
 try{const l=JSON.parse(localStorage.getItem('look')||'{}'),r=document.documentElement,th=l.theme||'system',A=window.Android;r.setAttribute('data-theme',th==='dark'||(th==='system'&&(A&&A.systemDark?A.systemDark():matchMedia('(prefers-color-scheme:dark)').matches))?'dark':'light');if(l.pal&&l.pal!=='green')r.setAttribute('data-pal',l.pal)}catch{}
-const APP_VERSION='0.21.2';
+const APP_VERSION='0.22.0';
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 /* look: light / dark / follow the phone (default), plus a colour palette */
@@ -635,7 +643,6 @@ function initLook(){
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{look.theme=b.dataset.th;save('look',look);applyLook()});
   mq.addEventListener?.('change',applyLook);applyLook();
 }
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const btn=(textContent,onclick,className='')=>el('button',{type:'button',textContent,onclick,className});
 /* g(masculine, feminine) picks the wording for the signed-up person */
@@ -644,11 +651,12 @@ const g=(m,f)=>user?.f?f:m;
 
 /* files: IndexedDB with memory fallback. An attached file has parent = lecture id */
 const mem=new Map();
-const idb=new Promise(r=>{try{const q=indexedDB.open('study',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
-async function store(mode,fn){const db=await idb;if(!db)return null;return new Promise((res,rej)=>{const t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error)})}
 let msgTimer;
 function say(text,keep){clearTimeout(msgTimer);$('msg').textContent=text;if(text&&!keep)msgTimer=setTimeout(()=>$('msg').textContent='',6000)}
-const persist=f=>store('readwrite',s=>s.put(f)).catch(()=>say(`مقدرتش أحفظ الملف على الجهاز، هيفضل موجود لحد ما ${g('تقفل','تقفلي')} التطبيق.`));
+async function persist(f){
+  try { await store('readwrite',table=>table.put(f)); return true; }
+  catch { storageWarning(); return false; }
+}
 
 const cfg=Object.assign({work:25,brk:5,long:15,per:5,every:3},load('cfg',{}));
 let stats=load('stats',{days:{},count:0});
@@ -678,7 +686,13 @@ function sessions(f){
   if(f.type!=='pdf')return Array.from({length:f.pages},(_,i)=>({a:i+1,b:i+1,label:`جزء ${i+1}`}));
   const out=[];for(let a=1;a<=f.pages;a+=cfg.per){const b=Math.min(f.pages,a+cfg.per-1);out.push({a,b,label:a===b?`صفحة ${a}`:`صفحات ${a}–${b}`})}return out;
 }
-const isDone=(f,s)=>{for(let p=s.a;p<=s.b;p++)if(!f.done.includes(p))return false;return true};
+const pageIndex=new WeakMap();
+function isDone(f,s){
+  let pages=pageIndex.get(f.done);
+  if(!pages){pages=new Set(f.done);pageIndex.set(f.done,pages)}
+  for(let p=s.a;p<=s.b;p++)if(!pages.has(p))return false;
+  return true;
+}
 const kidsOf=f=>[...mem.values()].filter(x=>x.parent===f.id);
 const base=n=>n.replace(/\.[^.]+$/,'');
 
@@ -708,8 +722,10 @@ function notesNode(f){
 function delBtn(f){
   const b=btn('مسح',async()=>{
     if(!b.dataset.sure){b.dataset.sure='1';b.textContent='تأكيد المسح؟';setTimeout(()=>{delete b.dataset.sure;b.textContent='مسح'},3000);return}
-    for(const x of [f,...kidsOf(f)]){mem.delete(x.id);delete notes[x.id];delete pos[x.id];await store('readwrite',s=>s.delete(x.id)).catch(()=>{})}
-    save('notes',notes);save('pos',pos);
+    try{await store('readwrite',table=>{for(const x of [f,...kidsOf(f)])table.delete(x.id)})}
+    catch{storageWarning('تعذر حذف الملف. حاول تاني.');return}
+    for(const x of [f,...kidsOf(f)]){mem.delete(x.id);delete notes[x.id];delete pos[x.id];delete revs[x.id]}
+    save('notes',notes);save('pos',pos);save('revs',revs);
     render();
   },'quiet');
   return b;
@@ -734,7 +750,7 @@ function card(f){
     delBtn(f)));
   return el('div',{className:'lecture',id:'f'+f.id},
     el('h3',{textContent:base(f.name),dir:'auto'}),
-    el('div',{className:'prog'},el('div',{className:'meter'},el('i',{style:`width:${n/ss.length*100}%`})),
+    el('div',{className:'prog'},el('div',{className:'meter'},el('i',{style:`width:${pageCount(f)/f.pages*100}%`})),
       el('span',{className:'muted',textContent:next?`${g('خلصت','خلصتي')} ${n} من ${ss.length}${rp?` · ${g('وقفت','وقفتي')} عند صفحة ${rp} تقريباً`:''}`:g('خلصتها كلها، برافو عليك','خلصتيها كلها، برافو عليكي')})),
     next?btn(`${rp?g('كمّل','كمّلي'):g('ابدأ','ابدئي')} ${next.label}`,()=>start(f,next),'primary wide'):btn(g('راجعها تاني','راجعيها تاني'),()=>start(f,ss[0]),'wide'),
     more);
@@ -774,7 +790,7 @@ function lecPanel(s,ls){
 function subjectBox(s){
   const ls=subLectures(s),tot=ls.reduce((n,f)=>n+sessions(f).length,0),left=ls.reduce((n,f)=>n+lecLeft(f),0),d=examDays(s);
   const sv=vids.filter(v=>v.subj===s.id),vt=sv.reduce((n,v)=>n+v.items.length,0),vd=sv.reduce((n,v)=>n+vDoneN(v),0);
-  const units=tot+vt,pct=units?Math.round((tot-left+vd)/units*100):0;
+  const units=tot+vt,pct=subjectProgress(ls,vt,vd);
   const det=el('details',{className:'box subject',open:subOpen[s.id]===true});
   det.ontoggle=()=>{subOpen[s.id]=det.open;save('subopen',subOpen)};
   det.append(el('summary',{},el('span',{className:'sname',textContent:s.name,dir:'auto'}),el('span',{className:'muted',textContent:[`${ls.length} محاضرة`,...(vt?[`${vt} فيديو`]:[]),...(units?[`${pct}%`]:[]),...(d!==null&&d>=0?[`امتحان ${whenText(d)}`]:[])].join(' · ')})));
@@ -799,7 +815,7 @@ async function add(files,parent,subj){
   for(const file of files){
     say(`بقرأ ${file.name}…`,true);
     try{
-      const blob=new Blob([await file.arrayBuffer()],{type:file.type});
+      const blob=file.slice(0,file.size,file.type);
       const f={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:file.name,blob,done:[],pages:1};
       if(parent)f.parent=parent;else if(subj){f.subj=subj;subOpen[subj]=true;lOpen.add(subj)}
       if(/\.pdf$/i.test(file.name)||file.type==='application/pdf'){f.type='pdf';const d=await openPdf(blob);f.pages=d.numPages;d.destroy()}
@@ -839,7 +855,7 @@ function show(f){
   $('all').textContent=showAll?'صفحات الجلسة':'الملف كله';
   if(fresh){
     let t;pane.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{
-      if(!S||pane.scrollHeight<=pane.clientHeight)return;
+      if(!S||!S.f||!pane.isConnected||pane.scrollHeight<=pane.clientHeight)return;
       const [a,b]=viewRange(f);pos[f.id]={k:a+'-'+b,y:pane.scrollTop/pane.scrollHeight};save('pos',pos);
     },500)},{passive:true});
     pane.addEventListener('touchstart',()=>{pane._m=1},{passive:true});
@@ -885,13 +901,15 @@ async function fill(pane,f){
 /* timer */
 const left=()=>S.running?Math.max(0,S.end-Date.now()):S.rem;
 const clock=ms=>{const t=Math.ceil(ms/1000);return `${String(t/60|0).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
-const snapshot=()=>save('active',S&&{x:{sid:S.sid,plain:S.plain,rev:S.rev,brkMs:S.brkMs,skip:S.skip},id:S.f?.id,nof:!S.f,vid:S.video||'',a:S.s.a,b:S.s.b,label:S.s.label,free:S.s.free,phase:S.phase,rem:left(),total:S.total,out:S.out});
+let checkpoint=0;
+const snapshot=()=>{checkpoint=Date.now();return save('active',S&&{x:{taskId:S.taskId,sid:S.sid,plain:S.plain,rev:S.rev,brkMs:S.brkMs,skip:S.skip},id:S.f?.id,nof:!S.f,vid:S.video||'',a:S.s.a,b:S.s.b,label:S.s.label,free:S.s.free,phase:S.phase,rem:left(),total:S.total,out:S.out})};
 function lockScreen(){if(opt.dnd)window.Android?.dnd?.(true);if(window.Android)Android.lock();else document.documentElement.requestFullscreen?.().catch(()=>{});navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}
 function unlockScreen(){window.Android?.dnd?.(false);window.Android?.unlock();wake?.release().catch(()=>{});wake=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 function cover(title,text,buttons=[]){$('ctitle').textContent=title;$('ctext').textContent=text;$('cbtns').replaceChildren(...buttons.map(b=>btn(...b)));$('cover').hidden=false;syncYt()}
 
 function paint(){
   if(!S)return;
+  if(S.phase==='confirm')return cover('الوقت خلص',S.s.label+' · خلصت المطلوب؟ وقتك اتحسب في الحالتين.',[['خلصت',()=>acknowledge(true),'primary'],['لسه، هكمّل بعد الراحة',()=>acknowledge(false)]]);
   if(S.menu)return cover(g('عايز تعمل إيه؟','عايزة تعملي إيه؟'),`التايمر واقف، وفاضل ${clock(S.rem)}.`,[['هعمل حاجة وهاجي أكمل',takeTime,'primary'],['أوقف خالص',stop],['رجوع للمذاكرة',run,'quiet']]);
   if(S.phase==='ready'){
     if(S.s.free)return cover('الراحة خلصت',`${g('تحب','تحبي')} جلسة كمان${S.f?'على نفس الملف':''}؟`,[['جلسة كمان',()=>again(S.s),'primary'],[g('ارجع للرئيسية','ارجعي للرئيسية'),stop]]);
@@ -906,11 +924,11 @@ function paint(){
   if(S.phase==='break')return cover(`عاش يا ${user.name}! ${g('خلصت','خلصتي')} جلسة`,`راحة ${Math.round(S.total/60000)} دقايق: ${g('قوم اتمشى واشرب','قومي اتمشي واشربي')} مية. ${S.out?`${g('خرجت','خرجتي')} ${S.out} مرة، المرة الجاية أقل.`:g('ومخرجتش ولا مرة، ممتاز.','ومخرجتيش ولا مرة، ممتاز.')}`);
   $('cover').hidden=true;syncYt();
 }
-function run(){S.end=Date.now()+S.rem;S.running=true;S.menu=false;lockScreen();paint();tick()}
+function run(){snapshot();S.end=Date.now()+S.rem;S.running=true;S.menu=false;lockScreen();paint();tick()}
 function takeTime(){S.menu=false;S.why='pause';unlockScreen();paint()}
 function askStop(){
   if(!S)return;
-  if(S.phase==='ready')return stop();
+  if(S.phase==='confirm')return paint();if(S.phase==='ready')return stop();
   if(S.running){S.rem=left();S.running=false}
   S.menu=true;S.why='pause';snapshot();paint();
 }
@@ -1114,17 +1132,29 @@ function stop(){
     if(spent>=30000){const m=Math.round(spent/60000);addMin(m);showToast(`اتحسبلك ${dur(m)} مذاكرة`)}
   }
   clearPanes();S=null;save('active',null);window.Android?.ytClose?.();unlockScreen();$('focus').hidden=true;$('home').hidden=false;render();try{room&&sendStatus()}catch{}}
+function acknowledge(completed){
+  if(completed && S.f && !S.s.free){
+    confirmPages(S.f,S.s);persist(S.f);
+    delete pos[S.f.id];save('pos',pos);
+    if(pageCount(S.f)===S.f.pages)revStart(S.f.id);
+  }
+  if(completed && S.rev)revDone(S.rev);
+  const task=tasks.find(t=>t.id===S.taskId);
+  if(completed && task){task.done=true;task.day=day();saveTasks()}
+  if(completed){S.rev='';S.taskId=''}
+  const m=S.brkMs||(stats.count%4===0?cfg.long:cfg.brk)*60000;
+  Object.assign(S,{phase:'break',rem:m,total:m,skip:0});
+  run();
+}
 function finish(){
   S.running=false;navigator.vibrate?.([200,100,200]);beep();
   if(S.phase==='work'){
     stats.count++;addMin(Math.round((S.total-(S.skip||0))/60000));
-    if(S.f&&!S.s.free){delete pos[S.f.id];save('pos',pos)}
-    if(!S.s.free){for(let p=S.s.a;p<=S.s.b;p++)if(!S.f.done.includes(p))S.f.done.push(p);persist(S.f);if(sessions(S.f).every(x=>isDone(S.f,x)))revStart(S.f.id)}
-    if(S.rev){revDone(S.rev);S.rev=''}
-    const m=S.brkMs||(stats.count%4===0?cfg.long:cfg.brk)*60000;S.skip=0;
-    Object.assign(S,{phase:'break',rem:m,total:m,running:true,end:Date.now()+m});
-  }else Object.assign(S,{phase:'ready',rem:0});
-  paint();
+    if(!S.s.free||S.rev||S.taskId){
+      S.phase='confirm';S.rem=0;unlockScreen();
+    }else return acknowledge(false);
+  }else {Object.assign(S,{phase:'ready',rem:0});unlockScreen()}
+  snapshot();paint();
 }
 let ac=null;
 function beep(){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.connect(g).connect(ac.destination);o.frequency.value=660;g.gain.value=.15;o.start();o.stop(ac.currentTime+.6)}catch{}}
@@ -1137,7 +1167,8 @@ function tick(){
   $('clock').textContent=clock(ms);
   $('prog').style.width=(100-ms/S.total*100)+'%';
   $('info').textContent=S.phase==='work'?`${S.s.label} · ${S.cheer}`:'وقت الراحة';
-  snapshot();syncYt();
+  if(S.running&&Date.now()-checkpoint>=10000)snapshot();
+  if(!S.f&&!S.plain&&S.running&&S.phase==='work')syncYt();
 }
 setInterval(tick,500);
 
@@ -1146,7 +1177,7 @@ function pauseAway(){
   if(!S||!S.running||S.phase!=='work'||(!S.f&&!window.Android))return;
   S.rem=left();S.running=false;S.out++;S.why='away';window.Android?.dnd?.(false);snapshot();paint();
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAway()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAway();if(S)snapshot()}});
 addEventListener('beforeunload',e=>{if(S){e.preventDefault();e.returnValue=''}});
 
 $('stopbtn').onclick=askStop;
@@ -1192,7 +1223,15 @@ function mqUnsubscribe(c,filters){
   filters.forEach(f=>body.push(...mqStr(f)));
   mqSend(c,mqPacket(0xA2,body));
 }
-function mqDeliver(topic,payload,retained){
+async function mqDeliver(topic,payload,retained){
+  const active=room;
+  if(topic.startsWith(MQ_ROOT+'r/')){
+    if(!active||!topic.startsWith(MQ_ROOT+'r/'+active.code+'/'))return;
+    if(active.key){
+      try{payload=await openRoom(active.key,topic,payload)}catch{return}
+      if(room!==active)return;
+    }
+  }
   let d;try{d=JSON.parse(mqDec.decode(payload))}catch{return}
   if(!d||typeof d!=='object')return;
   if(d._i&&!retained){if(mqt.seen.has(d._i))return;mqt.seen.add(d._i);if(mqt.seen.size>4000)mqt.seen=new Set([...mqt.seen].slice(-1500))}
@@ -1238,7 +1277,14 @@ function mqStart(){
 /* send obj to topic on every broker; resolves {ok} once at least one took it (waits up to 8 s for a connection) */
 async function apub(topic,obj,retain){
   mqStart();
-  const body=[...mqStr(MQ_ROOT+topic)],data=mqEnc.encode(JSON.stringify({...obj,_i:uid()+uid()}));
+  const body=[...mqStr(MQ_ROOT+topic)];let data=mqEnc.encode(JSON.stringify({...obj,_i:uid()+uid()}));
+  if(topic.startsWith('r/')){
+    const active=room;
+    if(!active||!topic.startsWith('r/'+active.code+'/'))return {ok:false};
+    if(active.key){
+      try{data=await sealRoom(active.key,MQ_ROOT+topic,data)}catch{return {ok:false}}
+    }
+  }
   const pkt=mqPacket(0x30|(retain?1:0),[...body,...data]);
   for(let i=0;i<40;i++){
     const live=mqt.conns.filter(c=>c.ready);
@@ -1301,9 +1347,13 @@ function connect(r){
     r.peers.set(d.id,{...d,seen:t});paintRoom();
   },up=>{if(room!==r)return;r.up=up;if(up&&(status().st!==r.last||Date.now()-r.sent>60000))sendStatus();paintRoom()});
 }
-function joinRoom(code){
+function joinRoom(invite){
+  const parts=privateCode.exec(invite);
+  if(!parts&&!/^[A-Z0-9]{4,7}$/.test(invite))return say('الدعوة غير سليمة');
+  if(parts&&!crypto.subtle)return say('التشفير غير متاح. حدّث Android WebView');
+  const code=parts?parts[1]:invite;
   leaveRoom();
-  room={code,peers:new Map(),msgs:[],mids:new Set(),reacts:new Map(),replyTo:null,group:null,goal:null,typing:new Map(),unread:0,up:false,error:'',last:'',sent:0,wait:5000};save('room',code);connect(room);paintRoom();
+  room={code,invite,key:parts?roomKey(parts[2]):null,peers:new Map(),msgs:[],mids:new Set(),reacts:new Map(),replyTo:null,group:null,goal:null,typing:new Map(),unread:0,up:false,error:'',last:'',sent:0,wait:5000};save('room',parts?null:code);$('code').value='';connect(room);paintRoom();
 }
 function leaveRoom(){
   if(!room)return;
@@ -1336,7 +1386,7 @@ function paintRoom(){
   if(!room)return;
   paintRank();paintGroup();paintChal();
   const w=120000-(Date.now()-nudgeAt);$('nudge').disabled=w>0;$('nudge').textContent=w>0?`اتبعت. تنبيه تاني بعد ${Math.ceil(w/1000)} ثانية`:g('نبّه زميلك يذاكر','نبّهي زميلك يذاكر');
-  $('rcode').textContent=room.code;$('rbadge').hidden=!room.unread;$('rbadge').textContent=room.unread>9?'+9':room.unread;
+  $('rcode').textContent=room.key?'🔒 '+room.code.slice(0,6):room.code;$('rbadge').hidden=!room.unread;$('rbadge').textContent=room.unread>9?'+9':room.unread;
   $('rstate').textContent=room.error||(!room.up?'بيتصل…':texts.length?'':`${g('ابعت','ابعتي')} الكود للي هيذاكر معاك.`);
 }
 /* state changes go out at once; otherwise a heartbeat every 5 minutes keeps under the relay's daily limit */
@@ -1346,8 +1396,11 @@ setInterval(()=>{
   paintRoom();
 },1000);
 document.addEventListener('visibilitychange',()=>{if(room&&status().st!==room.last)sendStatus()});
-$('code').oninput=e=>{e.target.value=cleanCode(e.target.value)};
-$('join').onclick=()=>{const c=cleanCode($('code').value);if(c.length<4)return say('الكود من 4 لـ7 حروف أو أرقام.');joinRoom(c)};
+$('privateRoom').onclick=()=>joinRoom(makeInvite());
+$('join').onclick=()=>{
+  const raw=$('code').value.trim().toUpperCase().split('كود الروم:').pop().trim();
+  joinRoom(raw.length>7?raw:cleanCode(raw));
+};
 $('create').onclick=()=>{const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';joinRoom(Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>abc[x%32]).join(''))};
 $('leave').onclick=leaveRoom;
 let toastT;
@@ -1483,6 +1536,7 @@ setInterval(()=>{
   if($('home').dataset.tab==='room')paintFriends();
 },1000);
 async function inviteFriend(x){
+  if(room?.key)return $('sharecode').click();
   if(!room||Date.now()-(finvd[x.id]||0)<60000)return;
   finvd[x.id]=Date.now();paintFriends();
   if(!await fpost(fInbox(x.id),{t:'finv',id:myId,name:user.name,f:user.f,code:room.code,ts:Date.now()})){delete finvd[x.id];paintFriends();say('مقدرتش أبعت الدعوة. جرب تاني.'.replace('جرب',g('جرب','جربي')))}
@@ -1722,15 +1776,16 @@ function jumpMsg(mid){
 $('imgview').onclick=()=>{$('imgview').hidden=true};
 /* the phone's back button closes whatever is on top before leaving the app */
 window.__back=()=>{
-  for(const id of ['news','mmenu','imgview','quiz','rchat','menu','aihist','aisetup','ailib']){const e=$(id);if(e&&!e.hidden){if(id==='menu')menu(false);else e.hidden=true;return true}}
+  for(const id of ['news','mmenu','imgview','quiz','rchat','menu','aihist','aisetup','ailib']){const e=$(id);if(e&&!e.hidden){if(id==='menu')menu(false);else if(id==='quiz')$('qclose').onclick();else e.hidden=true;return true}}
   if($('home').dataset.tab!=='home'){tab('home');return true}
   return false;
 };
-$('sharecode').onclick=()=>Android.share(`يلا نذاكر سوا في تطبيق YallaStudy \nكود الروم: ${room.code}`);
+$('sharecode').onclick=()=>Android.share(`يلا نذاكر سوا في تطبيق YallaStudy \nكود الروم: ${room.invite}`);
 if(!window.Android){$('roombox').hidden=true;$('rankbox').hidden=true}
 
 /* updates: asks GitHub for the newest release of the app's repo when the app opens */
 let upd=Object.assign({repo:'khamesmostafa4/YallaStudy',token:''},load('upd',{}));
+migrateSecret('upd','token','github',upd);
 // GitHub repository rename: migrate only this project's previous default.
 if(String(upd.repo).toLowerCase()==='khamesmostafa4/zahraa_study'){upd.repo='khamesmostafa4/YallaStudy';save('upd',upd)}
 const ghReqs=new Map();
@@ -1749,7 +1804,7 @@ async function checkUpdate(manual,attempt=0){
   const out=t=>{$('updmsg').textContent=`${t} (${stamp()})`};
   if(!/^[\w.-]+\/[\w.-]+$/.test(upd.repo))return out('اسم الريبو غلط.');
   checking=true;lastCheck=Date.now();$('updmsg').textContent='بشوف…';
-  const r=await new Promise(res=>{const rid=Math.random().toString(36).slice(2);ghReqs.set(rid,res);setTimeout(()=>{if(ghReqs.delete(rid))res({status:0,text:''})},20000);A.ghLatest(upd.repo,upd.token,rid)});
+  const r=await new Promise(res=>{const rid=Math.random().toString(36).slice(2);ghReqs.set(rid,res);setTimeout(()=>{if(ghReqs.delete(rid))res({status:0,text:''})},20000);A.ghLatest(upd.repo,'',rid)});
   checking=false;
   let j=null;try{j=JSON.parse(r.text)}catch{}
   if(r.status!==200||!j?.tag_name){
@@ -1782,14 +1837,21 @@ function installNow(j){
     txt.textContent=state==='perm'?`${g('اسمح','اسمحي')} للتطبيق بتثبيت التحديثات من الإعدادات اللي اتفتحت، وبعدين ارجع ${g('دوس','دوسي')} تاني.`:`معرفتش أنزّل التحديث: ${msg}`;
     if(state!=='perm')$('updlater').textContent='افتح صفحة التحميل',$('updlater').onclick=()=>A.openUrl(j.html_url);
   };
-  A.installUpdate(upd.repo,upd.token,a.url);
+  A.installUpdate(upd.repo,'',a.url);
 }
 function initUpdate(){
   if(!window.Android?.ghLatest){$('updsec').hidden=true;return}
-  $('updtoken').value=upd.token;
+  const hint=()=>{$('updtoken').placeholder=Android.hasSecret('github')?'محفوظ بأمان':'اختياري'};
+  hint();
   $('updnotif').checked=upd.notify!==false;
-  const push=()=>window.Android?.setUpdateCfg?.(upd.repo,upd.token||'',upd.notify!==false);
-  const keep=()=>{upd={repo:upd.repo,token:$('updtoken').value.replace(/\s+/g,''),notify:$('updnotif').checked};save('upd',upd);push()};
+  const push=()=>window.Android?.setUpdateCfg?.(upd.repo,'',upd.notify!==false);
+  const keep=()=>{
+    const token=$('updtoken').value.replace(/\s+/g,'');
+    if(token&&!Android.storeSecret('github',token))return storageWarning('مفتاح التحديث ماتحفظش.');
+    $('updtoken').value='';hint();
+    upd={repo:upd.repo,notify:$('updnotif').checked};save('upd',upd);push();
+  };
+  $('forgetToken').onclick=()=>{if(Android.storeSecret('github','')){$('updtoken').value='';hint()}else storageWarning()};
   $('updtoken').onchange=keep;$('updnotif').onchange=keep;push();
   $('updcheck').onclick=()=>{keep();checkUpdate(true)};
   setTimeout(()=>checkUpdate(false),800);addEventListener('online',()=>checkUpdate(false));
@@ -1804,7 +1866,13 @@ const AI_HELP={gemini:'المفتاح المجاني من aistudio.google.com/ap
 const AI_URL={gemini:'https://aistudio.google.com/apikey',openai:'https://platform.openai.com/api-keys'};
 const TEXT_RE=/\.(txt|md|csv|json|py|java|c|cpp|html|css|xml|sql|asm|log)$/i;
 const MAX_B64=14e6;
-let ai=load('ai',{provider:'gemini',key:'',model:''});
+let ai=load('ai',{provider:'gemini',model:''});
+migrateSecret('ai','key',ai.provider,ai);
+function secretHint(){
+  const saved=window.Android?.hasSecret?.($('aiprov').value);
+  $('aikey').placeholder=saved?'محفوظ بأمان · اتركه فارغًا للاحتفاظ به':'أدخل مفتاح الخدمة';
+  $('aiForget').hidden=!saved;
+}
 /* many chats, like Gemini: each is saved on its own and you can switch between them */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let chats=load('chats',null);
@@ -1817,7 +1885,7 @@ let pending=[],busy=false;
 const aiModel=()=>ai.model||AI_DEF[ai.provider];
 const aiReqs=new Map();
 window.__aiDone=(rid,status,text)=>{const r=aiReqs.get(rid);if(r){aiReqs.delete(rid);r({status,text})}};
-function aiPost(body){return new Promise(res=>{const rid=Math.random().toString(36).slice(2);aiReqs.set(rid,res);setTimeout(()=>{if(aiReqs.delete(rid))res({status:0,text:'timeout'})},130000);window.Android.aiPost(ai.provider,ai.key,aiModel(),JSON.stringify(body),rid)})}
+function aiPost(body){return new Promise(res=>{const rid=Math.random().toString(36).slice(2);aiReqs.set(rid,res);setTimeout(()=>{if(aiReqs.delete(rid))res({status:0,text:'timeout'})},130000);window.Android.aiPost(ai.provider,'',aiModel(),JSON.stringify(body),rid)})}
 function navPill(){
   const n=$('nav'),bs=[...n.querySelectorAll('button')].filter(b=>!b.hidden),i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
   n.style.setProperty('--n',Math.max(1,bs.length));n.style.setProperty('--i',Math.max(0,i));
@@ -1826,13 +1894,13 @@ function tab(t){
   const mn=$('home');mn.classList.remove('swap');void mn.offsetWidth;mn.classList.add('swap');
   mn.dataset.tab=t;
   $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
-  if(t==='chat'){renderChat();if(!ai.key)openSetup(true);scrollChat()}else window.scrollTo(0,0);
+  if(t==='chat'){renderChat();if(!window.Android?.hasSecret?.(ai.provider))openSetup(true);scrollChat()}else window.scrollTo(0,0);
   if(t==='room')paintRoom();
   navPill();
 }
 function openSetup(on){
   $('aisetup').hidden=!on;if(!on)return;
-  $('aiprov').value=ai.provider;$('aikey').value=ai.key;$('aimodel').value=ai.model||'';$('aimodel').placeholder=AI_DEF[ai.provider];$('aihelp').textContent=AI_HELP[ai.provider];
+  $('aiprov').value=ai.provider;$('aikey').value='';secretHint();$('aimodel').value=ai.model||'';$('aimodel').placeholder=AI_DEF[ai.provider];$('aihelp').textContent=AI_HELP[ai.provider];
 }
 function md(text){
   const root=el('div');
@@ -1958,7 +2026,7 @@ function aiReply(r){
 async function aiSend(){
   const text=$('aitext').value.trim();
   if(busy||(!text&&!pending.length))return;
-  if(!ai.key){openSetup(true);return}
+  if(!window.Android?.hasSecret?.(ai.provider)){openSetup(true);return}
   chat.push({role:'user',text,files:pending.splice(0)});
   $('aitext').value='';$('aitext').style.height='';busy=true;renderChat();scrollChat();
   try{chat.push({role:'ai',text:aiReply(await aiPost(aiBody()))})}
@@ -1969,11 +2037,15 @@ function initChat(){
   $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
   if(!window.Android?.aiPost){$('nav').querySelector('[data-t=chat]').hidden=true;$('chat').hidden=true;return}
   $('aiset').onclick=()=>openSetup($('aisetup').hidden);
-  $('aiprov').onchange=e=>{$('aimodel').placeholder=AI_DEF[e.target.value];$('aihelp').textContent=AI_HELP[e.target.value]};
+  $('aiprov').onchange=e=>{$('aikey').value='';secretHint();$('aimodel').placeholder=AI_DEF[e.target.value];$('aihelp').textContent=AI_HELP[e.target.value]};
   $('aisave').onclick=()=>{
-    ai={provider:$('aiprov').value,key:$('aikey').value.replace(/\s+/g,''),model:$('aimodel').value.trim()};
-    save('ai',ai);openSetup(false);say(ai.key?'اتحفظ':'مفيش مفتاح متحفظ.');
+    const provider=$('aiprov').value,key=$('aikey').value.replace(/\s+/g,'');
+    if(key&&!Android.storeSecret(provider,key))return storageWarning('مفتاح المساعد ماتحفظش.');
+    ai={provider,model:$('aimodel').value.trim()};
+    $('aikey').value='';
+    if(save('ai',ai)){openSetup(false);say(Android.hasSecret(provider)?'اتحفظ':'مفيش مفتاح متحفظ.')}
   };
+  $('aiForget').onclick=()=>{if(Android.storeSecret($('aiprov').value,'')){$('aikey').value='';secretHint()}else storageWarning()};
   $('aigetkey').onclick=()=>window.Android.openUrl?.(AI_URL[$('aiprov').value]);
   $('aiclear').onclick=newChat;
   $('aihistbtn').onclick=()=>{const b=$('aihist');if(b.hidden){renderHist();b.hidden=false}else b.hidden=true};
@@ -1998,10 +2070,14 @@ function openQuiz(f){Q={f};$('qtitle').textContent=base(f.name);$('quiz').hidden
 $('qclose').onclick=()=>{$('quiz').hidden=true;Q=null};
 function quizSetup(){
   const f=Q.f,ss=sessions(f),body=$('qbody');
-  if(!ai.key){body.replaceChildren(el('p',{textContent:g('محتاج مفتاح المساعد الأول عشان أعمل الأسئلة.','محتاجة مفتاح المساعد الأول عشان أعمل الأسئلة.')}),btn('افتح إعدادات المساعد',()=>{$('quiz').hidden=true;tab('chat');openSetup(true)},'primary wide'));return}
+  const bank=el('details',{open:true},el('summary',{textContent:'اختبارات محفوظة ('+(f.quizzes||[]).length+')'}));
+  for(const q of f.quizzes||[]){
+    bank.append(btn(q.label+' · '+q.items.length+' أسئلة · '+new Date(q.ts).toLocaleDateString('ar-EG'),()=>{Q.items=q.items.slice();quizMode('quiz')},'wide'));
+  }
+  if(!window.Android?.hasSecret?.(ai.provider)){body.replaceChildren(bank,el('p',{textContent:g('محتاج مفتاح المساعد الأول عشان أعمل الأسئلة.','محتاجة مفتاح المساعد الأول عشان أعمل الأسئلة.')}),btn('افتح إعدادات المساعد',()=>{$('quiz').hidden=true;tab('chat');openSetup(true)},'primary wide'));return}
   const sc=el('select',{},el('option',{value:'all',textContent:'المحاضرة كلها'}),...(ss.length>1?ss.map((s,i)=>el('option',{value:i,textContent:s.label})):[]));
   const cn=el('select',{},...[5,8,10].map(n=>el('option',{value:n,textContent:`${n} أسئلة`})));
-  body.replaceChildren(el('label',{className:'fl'},'الجزء',sc),el('label',{className:'fl'},'عدد الأسئلة',cn),
+  body.replaceChildren(bank,el('label',{className:'fl'},'الجزء',sc),el('label',{className:'fl'},'عدد الأسئلة',cn),
     btn(g('ابدأ','ابدئي'),()=>genQuiz(sc.value,+cn.value),'primary wide'),
     el('p',{className:'muted',textContent:'المساعد بيعمل الأسئلة من الملف نفسه بمفتاحك. ممكن يغلط، فراجع الإجابات المهمة.'}));
 }
@@ -2034,6 +2110,7 @@ async function genQuiz(scope,n){
     else req={model:aiModel(),response_format:{type:'json_object'},messages:[{role:'user',content:[!att.b64?{type:'text',text:`[ملف: ${att.name}]\n${att.text}`}:att.mime==='application/pdf'?{type:'file',file:{filename:att.name,file_data:`data:application/pdf;base64,${att.b64}`}}:{type:'image_url',image_url:{url:`data:${att.mime};base64,${att.b64}`}},{type:'text',text:prompt}]}]};
     const items=parseQuiz(aiReply(await aiPost(req)),n);
     if(!Q||Q.f!==f)return;
+    rememberQuiz(f,items,s?.label||'المحاضرة كلها');persist(f);
     Object.assign(Q,{items,mode:'quiz',i:0,score:0,pick:null,flip:false,wrong:[],done:false});quizRender();
   }catch(e){
     if(!Q||Q.f!==f)return;
@@ -2044,6 +2121,7 @@ function quizMode(m){Object.assign(Q,{mode:m,i:0,score:0,pick:null,flip:false,wr
 function quizRender(){
   const body=$('qbody'),it=Q.items[Q.i],n=Q.items.length;
   const seg=el('div',{className:'seg'},...[['quiz','اختبار'],['cards','فلاش كاردز']].map(([m,t])=>{const b=btn(t,()=>quizMode(m));b.setAttribute('aria-pressed',Q.mode===m);return b}));
+  if(Q.done&&Q.mode==='cards'){body.replaceChildren(seg,el('p',{textContent:'راجعت '+n+' كروت'}),btn('اختبرني',()=>quizMode('quiz'),'primary wide'),btn('رجوع',quizSetup));return}
   if(Q.done){
     body.replaceChildren(seg,el('div',{className:'score',textContent:`${Q.score} / ${n}`}),el('p',{className:'center',textContent:Q.score===n?'ممتاز، كلها صح.':Q.score>=n/2?'كويس، وراجع الغلط.'.replace('وراجع',g('وراجع','وراجعي')):'عادي، المحاولة التانية هتبقى أحسن.'}),
       ...(Q.wrong.length?[btn(`حاول${g('','ي')} الغلط تاني (${Q.wrong.length})`,()=>{Q.items=Q.wrong.slice();quizMode('quiz')},'primary wide')]:[]),
@@ -2119,7 +2197,7 @@ function renderTasks(){
 }
 function startTask(t){
   const m=cfg.work*60000;
-  S={f:null,plain:true,sid:t.sid||'',s:{label:t.text,free:true},phase:'work',rem:m,total:m,running:false,out:0};
+  S={f:null,plain:true,taskId:t.id,sid:t.sid||'',s:{label:t.text,free:true},phase:'work',rem:m,total:m,running:false,out:0};
   openFocus();run();
 }
 function addTask(){const v=$('tasktext').value.trim();if(!v)return;tasks.push({id:uid(),text:v,sid:$('tasksub').value,done:false,day:day()});saveTasks();$('tasktext').value='';renderTasks()}
@@ -2236,35 +2314,49 @@ $('rtext').addEventListener('input',()=>{
   apub(`r/${room.code}/c`,{t:'typing',u:myId,name:user.name}).catch(()=>{});
 });
 /* backup: one line of settings, then one line per file */
-const BKSKIP=['active','room'];
+const BKSKIP=['active','room','__proto__','constructor','prototype'];
 const bytesB64=u=>{let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)};
 const b64Bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function backupLines(){
+async function* backupLines(){
   const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!BKSKIP.includes(k))ls[k]=localStorage.getItem(k)}
   for(const [k,field] of [['ai','key'],['upd','token']])if(ls[k]){try{const o=JSON.parse(ls[k]);o[field]='';ls[k]=JSON.stringify(o)}catch{delete ls[k]}}
-  const out=[JSON.stringify({app:'YallaStudy',v:1,ls})+'\n'];
-  for(const f of mem.values()){const {blob,...meta}=f;out.push(JSON.stringify({...meta,mime:blob.type,data:bytesB64(new Uint8Array(await blob.arrayBuffer()))})+'\n')}
-  return out;
+  yield JSON.stringify({app:'YallaStudy',v:1,ls})+'\n';
+  for(const f of mem.values()){const {blob,...meta}=f;yield JSON.stringify({...meta,mime:blob.type,data:bytesB64(new Uint8Array(await blob.arrayBuffer()))})+'\n'}
 }
 async function saveBackup(){
   const msg=$('bkmsg'),name=`YallaStudy-backup-${day()}.txt`;msg.textContent='بجهز النسخة…';
   try{
-    const lines=await backupLines(),A=window.Android;
+    if($('bksave').disabled)return;
+    $('bksave').disabled=true;
+    const lines=backupLines(),A=window.Android;
     if(A?.saveBegin){
       A.saveBegin(name);const enc=new TextEncoder();
-      for(const l of lines){const u=enc.encode(l);for(let i=0;i<u.length;i+=262144)A.saveChunk(bytesB64(u.subarray(i,i+262144)))}
+      for await(const l of lines){const u=enc.encode(l);for(let i=0;i<u.length;i+=262144)A.saveChunk(bytesB64(u.subarray(i,i+262144)))}
       msg.textContent=g('اختار','اختاري')+' مكان الحفظ.';A.saveEnd();
-    }else{const a=el('a',{href:URL.createObjectURL(new Blob(lines,{type:'text/plain'})),download:name});a.click();msg.textContent='اتحفظت.'}
-  }catch{msg.textContent='مقدرتش أجهز النسخة.'}
+    }else{const chunks=[];for await(const line of lines)chunks.push(line);const a=el('a',{href:URL.createObjectURL(new Blob(chunks,{type:'text/plain'})),download:name});a.click();$('bksave').disabled=false;msg.textContent='اتحفظت.'}
+  }catch{$('bksave').disabled=false;msg.textContent='مقدرتش أجهز النسخة.'}
 }
-window.__saved=ok=>{$('bkmsg').textContent=ok?'النسخة اتحفظت.':'النسخة ماتحفظتش.'};
+window.__saved=ok=>{$('bksave').disabled=false;$('bkmsg').textContent=ok?'النسخة اتحفظت.':'النسخة ماتحفظتش.'};
 let bkData=null;
 async function readBackup(file){
   const msg=$('bkmsg');bkData=null;$('bkgo').hidden=true;
   try{
     const lines=(await file.text()).split('\n').filter(Boolean),head=JSON.parse(lines[0]);
-    if(head.app!=='YallaStudy'||!head.ls)throw 0;
-    const files=lines.slice(1).map(l=>{const {data,mime,...f}=JSON.parse(l);if(!f.id||typeof data!=='string')throw 0;return {...f,blob:new Blob([b64Bytes(data)],{type:mime})}});
+    if(head.app!=='YallaStudy'||head.v!==1||!head.ls||typeof head.ls!=='object'||Array.isArray(head.ls))throw 0;
+    const ids=new Set();
+    for(const [key,value] of Object.entries(head.ls)){
+      if(BKSKIP.includes(key)){delete head.ls[key];continue}
+      if(typeof value!=='string')throw 0;
+      const data=JSON.parse(value);
+      if(['tasks','subjects','vids','chats','friends','invs','invdone'].includes(key)&&!Array.isArray(data))throw 0;
+      if(key==='stats'&&!data?.days)throw 0;
+      if(key==='cfg'&&(!Number.isInteger(data?.per)||data.per<1||data.per>50||Object.keys(data).some(k=>!['long','work','every','brk','per'].includes(k))))throw 0;
+      if(key==='ai'){delete data.key;head.ls[key]=JSON.stringify(data)}
+      if(key==='upd')head.ls[key]=JSON.stringify({repo:upd.repo,notify:data.notify!==false});
+    }
+    if(!head.ls.user||!JSON.parse(head.ls.user)?.name)throw 0;
+    const files=lines.slice(1).map(l=>{const {data,mime,...f}=JSON.parse(l);if(typeof f.id!=='string'||!(/^[a-zA-Z0-9-]+$/).test(f.id)||ids.has(f.id)||typeof f.name!=='string'||!Number.isInteger(f.pages)||f.pages<1||!Array.isArray(f.done)||typeof data!=='string'||!['txt','pdf','img'].includes(f.type))throw 0;
+      ids.add(f.id);return {...f,blob:new Blob([b64Bytes(data)],{type:mime})}});
     bkData={ls:head.ls,files};msg.textContent=`النسخة فيها ${files.length} ملف. الاسترجاع هيمسح اللي على التليفون دلوقتي ويحط مكانه.`;
     $('bkgo').textContent=g('متأكد، استرجع','متأكدة، استرجعي');$('bkgo').hidden=false;
   }catch{msg.textContent='الملف ده مش نسخة احتياطية سليمة.'}
@@ -2272,13 +2364,11 @@ async function readBackup(file){
 async function applyBackup(){
   if(!bkData)return;const {ls,files}=bkData;
   try{
-    if(files.length||mem.size){await store('readwrite',s=>s.clear());for(const f of files)await store('readwrite',s=>s.put(f))}
-    const keep={};for(const [k,field] of [['ai','key'],['upd','token']])keep[k]=load(k,{})[field];
-    localStorage.clear();
-    for(const k in ls)if(!BKSKIP.includes(k))localStorage.setItem(k,ls[k]);
-    for(const [k,field] of [['ai','key'],['upd','token']])if(keep[k])save(k,{...load(k,{}),[field]:keep[k]});
+    $('bkgo').disabled=true;
+    document.body.inert=true;restoring=true;
+    await restoreAll(files,ls);
     location.reload();
-  }catch{$('bkmsg').textContent='الاسترجاع فشل. ممكن المساحة على التليفون مش كفاية.'}
+  }catch{restoring=false;document.body.inert=false;$('bkgo').disabled=false;$('bkmsg').textContent='الاسترجاع فشل. ممكن المساحة على التليفون مش كفاية.'}
 }
 /* home-screen widget (Android only) */
 function pushWidget(){
@@ -2308,6 +2398,7 @@ $('bkgo').onclick=applyBackup;
 
 /* what's new: shown once after an update. Every release adds its own entry at the top (make.py checks this) */
 const NEWS=[
+  ['0.22.0',['تقدم المحاضرة حسب الصفحات وتأكيد الإنجاز بعد الجلسة','اختبارات وفلاش كاردز محفوظة مع المحاضرة','حفظ أكثر أمانًا واسترجاع قابل للاستكمال وتحسين التايمر']],
   ['0.21.2',['تحديث نظام توقيع التطبيق وتأمين الإصدارات الجديدة لأندرويد 13 وما بعده']],
   ['0.21.1',['أي وقت من 60 دقيقة وطالع بقى يتكتب بالساعات','الشاشة دي: بتعرفك الجديد بعد كل تحديث']],
   ['0.21.0',['نسخة احتياطية من القايمة: احفظ واسترجع كل حاجتك','مهام النهارده، وهدف وتقرير للأسبوع','مراجعة متباعدة للمحاضرات بعد يوم و3 و7','أصوات تركيز، ووضع عدم الإزعاج','جلسة جماعية وتحدي أسبوعي في الروم، و"بيكتب دلوقتي" في الشات','ويدجت للشاشة الرئيسية في الموبايل']],
@@ -2327,7 +2418,7 @@ function boot(){
   initLook();render();initChat();initUpdate();
   const code=load('room',null);
   const a=load('active',null),f=a&&!a.nof?mem.get(a.id):null;
-  if(a&&a.rem>0&&(f||a.nof)){
+  if(a&&(a.rem>0||a.phase==='confirm')&&(f||a.nof)){
     S={f,video:a.vid||'',s:{a:a.a,b:a.b,label:a.label,free:a.free},phase:a.phase,rem:a.rem,total:a.total||Math.max(a.rem,(a.phase==='work'?cfg.work:cfg.brk)*60000),running:false,out:a.out||0,why:'saved'};
     Object.assign(S,a.x||{});openFocus();paint();tick();
   }
@@ -2336,7 +2427,7 @@ function boot(){
   bootDone=true;showNews();handleShared();
 }
 (async()=>{
-  try{(await store('readonly',s=>s.getAll())||[]).forEach(f=>mem.set(f.id,f))}catch{}
+  try{(await store('readonly',s=>s.getAll())||[]).forEach(f=>mem.set(f.id,f))}catch{storageWarning()}
   if(user)boot();else{save('seenv',APP_VERSION);signup(boot)}
 })();
 
@@ -2379,5 +2470,6 @@ function boot(){
 })();
 $('litefx').onchange=()=>{look.lite=$('litefx').checked?1:0;save('look',look);applyLook()};
 navPill();setTimeout(navPill,0);addEventListener('resize',navPill);
+}).catch(()=>storageWarning('تعذر بدء التطبيق. وفر مساحة وأعد فتحه لاستكمال الاسترجاع.'));
 </script>
 </body></html>

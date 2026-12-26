@@ -165,6 +165,10 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         current = this;
         dnd(false);
+        android.content.SharedPreferences legacy = getSharedPreferences("reminder", MODE_PRIVATE);
+        String token = legacy.getString("token", "");
+        if (token.isEmpty() || hasSecret("github") || storeSecret("github", token))
+            legacy.edit().remove("token").apply();
         web = new WebView(this);
         root = new FrameLayout(this);
         root.setFitsSystemWindows(true);
@@ -235,7 +239,7 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface public void saveBegin(String name) {
         backupName = name.replaceAll("[^A-Za-z0-9._-]", "");
-        backupFile().delete();
+        if (backupFile().exists() && !backupFile().delete()) throw new IllegalStateException("backup busy");
     }
 
     @JavascriptInterface public void saveChunk(String data) {
@@ -300,7 +304,7 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int req, int result, Intent data) {
         if (req == 3) {
             if (result == RESULT_OK && data != null && data.getData() != null) writeBackup(data.getData());
-            else js("window.__saved&&window.__saved(false)");
+            else { backupFile().delete(); js("window.__saved&&window.__saved(false)"); }
             return;
         }
         if (req != 1 || picker == null) return;
@@ -390,6 +394,20 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
             }
         });
+    }
+
+    @JavascriptInterface public boolean storeSecret(String slot, String value) {
+        return CredentialVault.put(this, slot, value);
+    }
+
+    @JavascriptInterface public boolean hasSecret(String slot) {
+        try { return !CredentialVault.get(this, slot).isEmpty(); }
+        catch (Exception error) { return false; }
+    }
+
+    private String githubToken() throws IOException {
+        try { return CredentialVault.get(this, "github"); }
+        catch (Exception error) { throw new IOException("Re-enter GitHub token"); }
     }
 
     @JavascriptInterface public void setUpdateCfg(String repo, String token, boolean notify) {
@@ -610,7 +628,7 @@ public class MainActivity extends Activity {
             String status;
             String text;
             try {
-                String[] r = httpPost(provider, key, model, body);
+                String[] r = httpPost(provider, CredentialVault.get(this, provider), model, body);
                 status = r[0];
                 text = r[1];
             } catch (Exception e) {
@@ -644,7 +662,7 @@ public class MainActivity extends Activity {
                 c.setReadTimeout(15000);
                 c.setRequestProperty("Accept", "application/vnd.github+json");
                 c.setRequestProperty("User-Agent", "yalla-mozakra");
-                String k = token == null ? "" : token.replaceAll("[^\\x21-\\x7E]", "");
+                String k = githubToken().replaceAll("[^\\x21-\\x7E]", "");
                 if (!k.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + k);
                 int code = c.getResponseCode();
                 InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
@@ -700,7 +718,7 @@ public class MainActivity extends Activity {
     }
 
     private void downloadAndInstall(String token, String assetUrl) throws IOException {
-        String k = token == null ? "" : token.replaceAll("[^\\x21-\\x7E]", "");
+        String k = githubToken().replaceAll("[^\\x21-\\x7E]", "");
         HttpURLConnection c = (HttpURLConnection) new URL(assetUrl).openConnection();
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(15000);

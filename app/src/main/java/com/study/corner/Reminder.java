@@ -78,7 +78,7 @@ public class Reminder extends BroadcastReceiver {
 
     /** The app hands over where to look for new releases; a background check then runs every few hours. */
     static void setUpdateCfg(Context c, String repo, String token, boolean notify) {
-        prefs(c).edit().putString("repo", repo == null ? "" : repo).putString("token", token == null ? "" : token)
+        prefs(c).edit().putString("repo", repo == null ? "" : repo)
                 .putBoolean("updnotify", notify).apply();
         scheduleUpdate(c);
     }
@@ -123,7 +123,7 @@ public class Reminder extends BroadcastReceiver {
         h.setReadTimeout(15000);
         h.setRequestProperty("Accept", "application/vnd.github+json");
         h.setRequestProperty("User-Agent", "yalla-mozakra");
-        String k = p.getString("token", "").replaceAll("[^\\x21-\\x7E]", "");
+        String k = CredentialVault.get(c, "github").replaceAll("[^\\x21-\\x7E]", "");
         if (!k.isEmpty()) h.setRequestProperty("Authorization", "Bearer " + k);
         if (h.getResponseCode() != 200) return;
         ByteArrayOutputStream buf = new ByteArrayOutputStream();
