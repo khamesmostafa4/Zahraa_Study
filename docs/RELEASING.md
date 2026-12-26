@@ -20,16 +20,33 @@ The signing script uses APK Signature Scheme v3 with the lineage and signs only 
 
 ## One-time setup (maintainer only)
 
-Install [Git](https://git-scm.com/downloads), [GitHub CLI](https://cli.github.com/), Python 3, JDK 17 and Android SDK Build Tools 34 or newer via [Android Studio SDK Manager](https://developer.android.com/studio/intro/update). On Windows, run the commands in PowerShell; install GitHub CLI with `winget install --id GitHub.cli` if needed.
+### Recommended: Windows, without Android Studio or Java
 
-```bash
-gh auth login
-git clone https://github.com/khamesmostafa4/Zahraa_Study.git
-cd Zahraa_Study
-python scripts/setup_signing_rotation.py
+Install [GitHub CLI](https://cli.github.com/) and Python 3. In PowerShell:
+
+```powershell
+winget install --id GitHub.cli -e
 ```
 
-Use your existing full clone instead of cloning again if you have one. The script verifies the old signing certificate against the actual last release, creates a new encrypted keystore and lineage, and uploads only the following credentials to [GitHub Actions Secrets](https://github.com/khamesmostafa4/Zahraa_Study/settings/secrets/actions) after your confirmation:
+Restart PowerShell after installation, then:
+
+```powershell
+gh auth login
+py -m pip install cryptography
+$script = "$env:USERPROFILE\Downloads\setup_signing_cloud.py"
+Invoke-WebRequest "https://raw.githubusercontent.com/khamesmostafa4/Zahraa_Study/main/scripts/setup_signing_cloud.py" -OutFile $script
+py $script
+```
+
+The script uses the repository's stable numeric ID to identify the same repository and asks you to confirm renaming it to **YallaStudy**. Existing releases, stars and history are retained. The app's previous repository URL is migrated in 0.21.2; use the migration preview installer manually for the first upgrade.
+
+It generates the encrypted new keystore on your computer and stores it using GitHub CLI secrets, then runs `Prepare signing lineage` on GitHub. The runner verifies the previous signed release and generates the public certificate lineage; the local script downloads only that public proof, stores it as a secret and starts the signed preview build. No local Android SDK is needed.
+
+### Alternative: local SDK setup
+
+If you already have JDK 17, Git, and Android SDK Build Tools 34+ installed, clone the repository and run `python scripts/setup_signing_rotation.py`.
+
+The script verifies the old signing certificate against the actual last release, creates a new encrypted keystore and lineage, and uploads only the following credentials to [GitHub Actions Secrets](https://github.com/khamesmostafa4/Zahraa_Study/settings/secrets/actions) after your confirmation:
 
 | Setting | Purpose |
 | --- | --- |
@@ -45,9 +62,9 @@ Save the local `YallaStudy-signing-backup` folder somewhere secure and keep the 
 ## Preview and verify the real migration
 
 1. Export a backup from the currently installed YallaStudy app.
-2. From the repository, run the preview build:
+2. The cloud setup automatically starts a preview. If needed, manually restart it from the renamed repository:
    ```bash
-   gh workflow run build.yml --repo khamesmostafa4/Zahraa_Study --ref main -f mode=preview
+   gh workflow run build.yml --repo khamesmostafa4/YallaStudy --ref main -f mode=preview
    ```
 3. Open the [Actions runs](https://github.com/khamesmostafa4/Zahraa_Study/actions), download the `migration-preview-signed-apk` artifact, and extract the APK.
 4. On an Android 13+ device that has the previous official release installed, **install the preview APK over the existing app without uninstalling it**. Alternatively, use `adb install -r path/to/preview.apk`. If Android rejects the update, stop; do not uninstall or grant publishing approval.
@@ -55,8 +72,8 @@ Save the local `YallaStudy-signing-backup` folder somewhere secure and keep the 
 6. Once the device migration is confirmed, enable automatic distribution and publish the tested version:
 
    ```bash
-   gh variable set ANDROID_ROTATION_APPROVED --repo khamesmostafa4/Zahraa_Study --body true
-   gh workflow run build.yml --repo khamesmostafa4/Zahraa_Study --ref main -f mode=publish
+   gh variable set ANDROID_ROTATION_APPROVED --repo khamesmostafa4/YallaStudy --body true
+   gh workflow run build.yml --repo khamesmostafa4/YallaStudy --ref main -f mode=publish
    ```
 
 ## Subsequent releases

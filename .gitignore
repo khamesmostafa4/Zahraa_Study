@@ -29,3 +29,5 @@ project.zip
 .DS_Store
 Thumbs.db
 __pycache__/
+# Signing proofs generated locally (backup directory belongs outside checkout)
+lineage-output/
