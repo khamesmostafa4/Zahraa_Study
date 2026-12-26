@@ -2,7 +2,7 @@
 
 ## Development builds
 
-Development debug builds support Android 8.0 (API 26) and newer, and use the standard debug key. They are not for updating a published installation.
+Development debug builds support Android 8.0 (API 26) and newer, and use the standard debug key. They are not for updating a published installation. Debug builds use the distinct application ID `com.study.corner.preview` and appear as **YallaStudy Test**. They can be installed alongside the official app.
 
 ```bash
 python3 scripts/check_project.py
@@ -75,6 +75,12 @@ Save the local `YallaStudy-signing-backup` folder somewhere secure and keep the 
    gh variable set ANDROID_ROTATION_APPROVED --repo khamesmostafa4/YallaStudy --body true
    gh workflow run build.yml --repo khamesmostafa4/YallaStudy --ref main -f mode=publish
    ```
+
+## Automatic test pre-releases
+
+Successful pushes to versioned branches (`feature/v*` and `release/v*`) automatically publish the isolated debug APK in [Releases](https://github.com/khamesmostafa4/YallaStudy/releases) under a unique tag such as `v0.22.0-preview.62`. When main builds successfully but has no official release for that version, the same workflow publishes a test pre-release. The release job verifies the APK package ID and signature. Pull request runs only build and test.
+
+Pre-releases are never marked Latest, and the production app's latest-release check does not select them. The official release process and signing-rotation approval still apply. GitHub-hosted runners may use different debug signing keys across builds. Export a backup from YallaStudy Test before replacing a test build if Android rejects its signature. Never uninstall the official app to install a test build.
 
 ## Subsequent releases
 
