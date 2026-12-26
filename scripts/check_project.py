@@ -3,6 +3,8 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import re
+import os
+import shutil
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -60,6 +62,15 @@ def main():
             path.write_text(script, encoding="utf-8")
             subprocess.run(["node", "--check", str(path)], check=True)
     subprocess.run(["node", str(ROOT / "scripts/test_stability.js")], check=True)
+    browsers = [shutil.which(name) for name in ("google-chrome", "chromium", "chromium-browser")]
+    browser = next((b for b in browsers if b and subprocess.run([b, "--version"],
+                         capture_output=True).returncode == 0), None)
+    if browser:
+        subprocess.run(["node", str(ROOT / "scripts/test_layout.js"), browser], check=True, timeout=100)
+    elif os.getenv("GITHUB_ACTIONS") == "true":
+        raise RuntimeError("Chrome is required for the CI layout regression test")
+    else:
+        print("SKIP: no local Chrome executable; browser layout checks run in CI.")
     print(f"OK: {len(components)} Android components, {len(xml_files)} resource XML files, "
           f"{len(parser.scripts)} JavaScript blocks; version {version} matches.")
 
